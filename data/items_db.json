@@ -6,7 +6,7 @@
       "category": "herb",
       "value": 5,
       "spawn_in_dungeon": true,
-      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "icon": "res://assets/sprites/items/mech.png",
       "description": "Wilgotny mech zeskrobany ze ścian korytarza."
     },
     {
@@ -15,7 +15,7 @@
       "category": "herb",
       "value": 10,
       "spawn_in_dungeon": true,
-      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "icon": "res://assets/sprites/items/grzyb.png",
       "description": "Rośnie wyłącznie w całkowitej ciemności."
     },
     {
@@ -24,7 +24,7 @@
       "category": "herb",
       "value": 10,
       "spawn_in_dungeon": true,
-      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "icon": "res://assets/sprites/items/krwawa_paproc.png",
       "description": "Liście barwią palce na szkarłatny kolor."
     },
     {
@@ -33,7 +33,7 @@
       "category": "herb",
       "value": 15,
       "spawn_in_dungeon": true,
-      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "icon": "res://assets/sprites/items/wilcza_jagoda.png",
       "description": "Trująca dla ludzi, lecz smakuje niektórym potworom."
     },
     {
@@ -51,7 +51,7 @@
       "category": "monster_part",
       "value": 10,
       "spawn_in_dungeon": true,
-      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "icon": "res://assets/sprites/items/szczurzy_ogon.png",
       "description": "Podstawowe trofeum początkującego łowcy."
     },
     {
@@ -60,7 +60,7 @@
       "category": "monster_part",
       "value": 15,
       "spawn_in_dungeon": true,
-      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "icon": "res://assets/sprites/items/skrzydlo_nietoperza.png",
       "description": "Błoniaste skrzydło przydatne w alchemii."
     },
     {
@@ -69,7 +69,7 @@
       "category": "monster_part",
       "value": 20,
       "spawn_in_dungeon": true,
-      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "icon": "res://assets/sprites/items/zab_gobliina.png",
       "description": "Ostry i pożądany przez inne gobliny jako ozdoba."
     },
     {
@@ -78,7 +78,7 @@
       "category": "monster_part",
       "value": 30,
       "spawn_in_dungeon": true,
-      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "icon": "res://assets/sprites/items/zebro.png",
       "description": "Solidna kość przesiąknięta nekromantyczną energią."
     },
     {
@@ -159,7 +159,7 @@
       "category": "potion",
       "value": 65,
       "spawn_in_dungeon": false,
-      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "icon": "res://assets/sprites/items/kocie oko.png",
       "description": "Pozwala widzieć w mroku lochu bez pochodni."
     },
     {
@@ -177,7 +177,7 @@
       "category": "artifact",
       "value": 300,
       "spawn_in_dungeon": false,
-      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "icon": "res://assets/sprites/items/jajo.png",
       "description": "Bezcenny artefakt. Warte fortunę w miksturach."
     }
   ]
