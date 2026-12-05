@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cpblat5cnq36q"
-path="res://.godot/imported/placeholder-thumbnail-document.png-2e334000d71bd1038d5c760b84286cfd.ctex"
+uid="uid://b7cqovblli08n"
+path="res://.godot/imported/temp_tile_2.png-e2806163ed6a1e5b1698dcb283db3c16.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://placeholder-thumbnail-document.png"
-dest_files=["res://.godot/imported/placeholder-thumbnail-document.png-2e334000d71bd1038d5c760b84286cfd.ctex"]
+source_file="res://assets/sprites/temp_tile_2.png"
+dest_files=["res://.godot/imported/temp_tile_2.png-e2806163ed6a1e5b1698dcb283db3c16.ctex"]
 
 [params]
 

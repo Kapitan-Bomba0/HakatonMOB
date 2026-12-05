@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://brsewu10l0uhd"]
 
-[ext_resource type="Texture2D" uid="uid://n8xbpqof82h6" path="res://icon.svg" id="1_42hh6"]
-[ext_resource type="Script" uid="uid://dsgrpi7xyw4qa" path="res://shop_scene.gd" id="1_ylxq0"]
-[ext_resource type="Resource" uid="uid://d3pj4vd6nwfig" path="res://test_npc.tres" id="2_hwlf8"]
-[ext_resource type="Script" uid="uid://cjy7dshjoen3p" path="res://ItemData.gd" id="3_iv8jd"]
-[ext_resource type="Resource" uid="uid://blkhh2wom85f6" path="res://bone.tres" id="4_av8qb"]
+[ext_resource type="Script" uid="uid://dsgrpi7xyw4qa" path="res://scenes/shop/shop_scene.gd" id="1_ildct"]
+[ext_resource type="Resource" uid="uid://d3pj4vd6nwfig" path="res://data/npcs/test_npc.tres" id="2_t5lqu"]
+[ext_resource type="Script" uid="uid://cjy7dshjoen3p" path="res://scripts/ItemData.gd" id="3_qvuq5"]
+[ext_resource type="Resource" uid="uid://blkhh2wom85f6" path="res://data/items/bone.tres" id="4_rnx7f"]
+[ext_resource type="Texture2D" uid="uid://n8xbpqof82h6" path="res://icon.svg" id="5_8i8uj"]
 
 [node name="ShopScene" type="Control" unique_id=286326247]
 layout_mode = 3
@@ -13,9 +13,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_ylxq0")
-test_customer = ExtResource("2_hwlf8")
-player_inventory = Array[ExtResource("3_iv8jd")]([ExtResource("4_av8qb"), ExtResource("4_av8qb")])
+script = ExtResource("1_ildct")
+test_customer = ExtResource("2_t5lqu")
+player_inventory = Array[ExtResource("3_qvuq5")]([ExtResource("4_rnx7f"), ExtResource("4_rnx7f")])
 
 [node name="BackgroundWall" type="ColorRect" parent="." unique_id=1385975958]
 layout_mode = 0
@@ -30,7 +30,7 @@ offset_left = 320.0
 offset_top = 286.0
 offset_right = 499.0
 offset_bottom = 456.0
-texture = ExtResource("1_42hh6")
+texture = ExtResource("5_8i8uj")
 
 [node name="Counter" type="ColorRect" parent="." unique_id=330251293]
 layout_mode = 0

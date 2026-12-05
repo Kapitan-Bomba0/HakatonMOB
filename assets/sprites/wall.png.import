@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://105rhdkejt6m"
-path="res://.godot/imported/Drzwi.png-dbc3b740194a3985f9ebfdc4aa1a3ab7.ctex"
+uid="uid://dyj6b03oheutr"
+path="res://.godot/imported/wall.png-a2b2dda47b1ed3651589e27171e28380.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Drzwi.png"
-dest_files=["res://.godot/imported/Drzwi.png-dbc3b740194a3985f9ebfdc4aa1a3ab7.ctex"]
+source_file="res://assets/sprites/wall.png"
+dest_files=["res://.godot/imported/wall.png-a2b2dda47b1ed3651589e27171e28380.ctex"]
 
 [params]
 

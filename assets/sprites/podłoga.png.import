@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bks8wq7rkx2l"
-path="res://.godot/imported/podłoga.png-b80cea60a4ce53a7dd3b5453d09928f9.ctex"
+path="res://.godot/imported/podłoga.png-946213fecc0c01a0cfcc928846bc3a8f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://podłoga.png"
-dest_files=["res://.godot/imported/podłoga.png-b80cea60a4ce53a7dd3b5453d09928f9.ctex"]
+source_file="res://assets/sprites/podłoga.png"
+dest_files=["res://.godot/imported/podłoga.png-946213fecc0c01a0cfcc928846bc3a8f.ctex"]
 
 [params]
 

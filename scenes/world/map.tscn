@@ -1,9 +1,9 @@
 [gd_scene format=4 uid="uid://dbne48vkvkji4"]
 
-[ext_resource type="PackedScene" uid="uid://pfx13jgocb6u" path="res://tile_map_layer.tscn" id="1_wijl4"]
-[ext_resource type="Script" uid="uid://bouaw2f0837ql" path="res://player.gd" id="2_e0an3"]
-[ext_resource type="Script" uid="uid://bp1isdcjhwhmo" path="res://camera_zone.gd" id="3_e0an3"]
-[ext_resource type="Texture2D" uid="uid://4cpw27377d2i" path="res://pixil-frame-0.png" id="3_p5pve"]
+[ext_resource type="PackedScene" uid="uid://pfx13jgocb6u" path="res://scenes/world/tile_map_layer.tscn" id="1_wijl4"]
+[ext_resource type="Script" uid="uid://bouaw2f0837ql" path="res://scenes/world/player.gd" id="2_e0an3"]
+[ext_resource type="Script" uid="uid://bp1isdcjhwhmo" path="res://scenes/world/camera_zone.gd" id="3_e0an3"]
+[ext_resource type="Texture2D" uid="uid://4cpw27377d2i" path="res://assets/sprites/pixil-frame-0.png" id="3_p5pve"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wpnn2"]
 
