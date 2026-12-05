@@ -1,7 +1,14 @@
 [gd_resource type="Resource" script_class="CustomerData" format=3 uid="uid://d3pj4vd6nwfig"]
 
+[ext_resource type="Resource" uid="uid://blkhh2wom85f6" path="res://data/items/bone.tres" id="1_73b3p"]
 [ext_resource type="Script" uid="uid://b5ihwncpm5ct6" path="res://scripts/CustomerData.gd" id="1_us8pf"]
+[ext_resource type="Texture2D" uid="uid://b7aaxlxr2n34l" path="res://assets/sprites/shopper_1.png" id="2_6gc3i"]
 
 [resource]
 script = ExtResource("1_us8pf")
+npc_name = "Rycerz"
+portrait = ExtResource("2_6gc3i")
+dialogue_greeting = "Witaj! Mam dla ciebie item  w zamian za coś wartościowego."
+offered_item = ExtResource("1_73b3p")
+required_value = 20
 metadata/_custom_type_script = "uid://b5ihwncpm5ct6"
