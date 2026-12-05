@@ -2,7 +2,6 @@ extends Node
 
 const DB_PATH := "res://data/items_db.json"
 
-# Słownik { "id_itemu" : ItemData }
 var items_by_id: Dictionary = {}
 
 func _ready() -> void:
@@ -29,11 +28,9 @@ func load_database() -> void:
 			
 	print("ItemDatabase: Załadowano ", items_by_id.size(), " przedmiotów z JSON.")
 
-# Pobiera konkretny przedmiot po ID (np. ItemDatabase.get_item("skeleton_bone"))
 func get_item(id: String) -> ItemData:
 	return items_by_id.get(id, null)
 
-# Zwraca wszystkie przedmioty, które mogą zrespić się w lochu
 func get_dungeon_loot_pool() -> Array[ItemData]:
 	var pool: Array[ItemData] = []
 	for item: ItemData in items_by_id.values():
@@ -41,7 +38,14 @@ func get_dungeon_loot_pool() -> Array[ItemData]:
 			pool.append(item)
 	return pool
 
-# Zwraca przedmioty z konkretnej kategorii (przyda się za 3h do alchemii!)
+func get_items_by_ids(id_list: Array[String]) -> Array[ItemData]:
+	var result: Array[ItemData] = []
+	for id: String in id_list:
+		var item := get_item(id)
+		if item != null:
+			result.append(item)
+	return result
+
 func get_items_by_category(category: String) -> Array[ItemData]:
 	var result: Array[ItemData] = []
 	for item: ItemData in items_by_id.values():
@@ -49,20 +53,9 @@ func get_items_by_category(category: String) -> Array[ItemData]:
 			result.append(item)
 	return result
 
-# Liczy łączną wartość listy przedmiotów (gotowe pod system targowania z NPC!)
 func calculate_total_value(item_list: Array[ItemData]) -> int:
 	var total := 0
 	for item in item_list:
 		if item:
 			total += item.value
 	return total
-# Zwraca listę obiektów ItemData na podstawie podanej listy ID z JSON-a
-func get_items_by_ids(id_list: Array[String]) -> Array[ItemData]:
-	var result: Array[ItemData] = []
-	for id: String in id_list:
-		var item := get_item(id)
-		if item != null:
-			result.append(item)
-		else:
-			push_warning("ItemDatabase: Nie znaleziono itemu o ID: ", id)
-	return result
