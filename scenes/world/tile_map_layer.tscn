@@ -2111,6 +2111,8 @@ texture = ExtResource("4_c3an2")
 0:0/0 = 0
 0:0/0/custom_data_0 = true
 0:0/0/custom_data_1 = true
+0:0/0/custom_data_2 = true
+0:0/0/custom_data_3 = true
 
 [sub_resource type="TileSet" id="TileSet_8dm62"]
 custom_data_layer_0/name = "walkable"
