@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://bgenajcv0op3q"]
 
-[ext_resource type="Texture2D" path="res://placeholder-thumbnail-document.png" id="1_0ugm7"]
-[ext_resource type="Texture2D" path="res://podłoga.png" id="2_vqaso"]
-[ext_resource type="Texture2D" path="res://wall.png" id="3_uuaxm"]
-[ext_resource type="Texture2D" path="res://Drzwi.png" id="4_c3an2"]
+[ext_resource type="Texture2D" uid="uid://cpblat5cnq36q" path="res://assets/sprites/placeholder-thumbnail-document.png" id="1_0ugm7"]
+[ext_resource type="Texture2D" uid="uid://bks8wq7rkx2l" path="res://assets/sprites/podłoga.png" id="2_vqaso"]
+[ext_resource type="Texture2D" uid="uid://dyj6b03oheutr" path="res://assets/sprites/wall.png" id="3_uuaxm"]
+[ext_resource type="Texture2D" uid="uid://dyj6b03oheutr" path="res://assets/sprites/wall.png" id="4_c3an2"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vqaso"]
 texture = ExtResource("1_0ugm7")
