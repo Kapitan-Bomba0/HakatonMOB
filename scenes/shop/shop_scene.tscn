@@ -2,9 +2,10 @@
 
 [ext_resource type="Script" uid="uid://dsgrpi7xyw4qa" path="res://scenes/shop/shop_scene.gd" id="1_ildct"]
 [ext_resource type="Resource" uid="uid://d3pj4vd6nwfig" path="res://data/npcs/test_npc.tres" id="2_t5lqu"]
-[ext_resource type="Texture2D" uid="uid://b6nxv2lefkpg" path="res://assets/sprites/shopper_2.png" id="4_ildct"]
-[ext_resource type="Texture2D" uid="uid://b7aaxlxr2n34l" path="res://assets/sprites/shopper_1.png" id="6_t5lqu"]
-[ext_resource type="Texture2D" uid="uid://mgi58lcchpkh" path="res://assets/sprites/shop_layout.png" id="7_qvuq5"]
+[ext_resource type="Texture2D" uid="uid://cucvmi358p3l1" path="res://assets/sprites/shopper_1_new.png" id="3_t5lqu"]
+[ext_resource type="Texture2D" uid="uid://0fcd2jpsaqki" path="res://assets/sprites/shopper_2_new.png" id="4_qvuq5"]
+[ext_resource type="Texture2D" uid="uid://ctjdmfruqwpli" path="res://assets/sprites/background_1_new.png" id="5_qvuq5"]
+[ext_resource type="Texture2D" uid="uid://chnhsv44n5od8" path="res://assets/sprites/shop_layout_new.png" id="6_rnx7f"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qvuq5"]
 content_margin_left = 12.0
@@ -64,6 +65,8 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_right = 646.0
+offset_bottom = 362.0
 grow_horizontal = 2
 grow_vertical = 2
 scale = Vector2(0.5, 0.5)
@@ -71,22 +74,23 @@ theme = SubResource("Theme_rnx7f")
 script = ExtResource("1_ildct")
 test_customer = ExtResource("2_t5lqu")
 items_json_path = "res://data/items_db.json"
-npc_portraits = Array[Texture2D]([ExtResource("6_t5lqu"), ExtResource("4_ildct")])
+npc_portraits = Array[Texture2D]([ExtResource("3_t5lqu"), ExtResource("4_qvuq5")])
 
-[node name="BackgroundWall" type="ColorRect" parent="." unique_id=1385975958]
+[node name="Background" type="TextureRect" parent="." unique_id=878386931]
 layout_mode = 0
-offset_top = -6.0
-offset_right = 1276.0
-offset_bottom = 716.0
-color = Color(0.29998457, 0.27799663, 0.26256147, 1)
+offset_right = 1284.0
+offset_bottom = 722.0
+texture = ExtResource("5_qvuq5")
+expand_mode = 1
+stretch_mode = 4
 
 [node name="CustomerPortrait" type="TextureRect" parent="." unique_id=56324113]
 layout_mode = 0
-offset_left = 462.0
-offset_top = 206.0
-offset_right = 756.0
-offset_bottom = 544.0
-texture = ExtResource("6_t5lqu")
+offset_left = 288.0
+offset_top = 104.0
+offset_right = 639.0
+offset_bottom = 400.0
+scale = Vector2(2, 2)
 expand_mode = 1
 stretch_mode = 4
 
@@ -150,18 +154,9 @@ offset_top = -4.0
 offset_right = 1298.0
 offset_bottom = 718.0
 mouse_filter = 2
-texture = ExtResource("7_qvuq5")
+texture = ExtResource("6_rnx7f")
 expand_mode = 1
 stretch_mode = 4
-
-[node name="Counter" type="ColorRect" parent="." unique_id=330251293]
-visible = false
-layout_mode = 0
-offset_left = 4.0
-offset_top = 475.0
-offset_right = 1278.0
-offset_bottom = 702.0
-color = Color(0.35122427, 0.26671016, 0.18098906, 1)
 
 [node name="DialogBubble" type="Panel" parent="." unique_id=1282027815]
 layout_mode = 0
@@ -172,20 +167,20 @@ offset_bottom = 243.0
 
 [node name="DialogText" type="RichTextLabel" parent="DialogBubble" unique_id=355471942]
 layout_mode = 0
-offset_left = -3.0
-offset_top = 3.0
-offset_right = 378.0
-offset_bottom = 148.0
+offset_left = 39.0
+offset_top = 9.0
+offset_right = 392.0
+offset_bottom = 136.0
 theme_override_font_sizes/normal_font_size = 19
 text = "Witaj!"
 horizontal_alignment = 1
 
 [node name="TradeZone" type="Control" parent="." unique_id=1585528973]
 anchors_preset = 0
-offset_left = 364.0
-offset_top = 510.0
-offset_right = 964.0
-offset_bottom = 642.0
+offset_left = 518.0
+offset_top = 470.0
+offset_right = 782.0
+offset_bottom = 604.0
 mouse_filter = 2
 
 [node name="CustomerOfferSlot" type="TextureRect" parent="TradeZone" unique_id=227588093]
@@ -196,29 +191,29 @@ anchor_left = 0.13000001
 anchor_top = 0.15200001
 anchor_right = 0.13000001
 anchor_bottom = 0.15200001
-offset_top = -0.06400108
-offset_right = 79.99999
-offset_bottom = 79.936
+offset_left = 13.679993
+offset_top = 53.63198
+offset_right = 71.67999
+offset_bottom = 109.63198
 
-[node name="PlayerOfferSlots" type="HBoxContainer" parent="TradeZone" unique_id=45550675]
+[node name="PlayerOfferSlots" type="Control" parent="TradeZone" unique_id=1126404470]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.60300004
-anchor_top = 0.22700001
-anchor_right = 0.60300004
-anchor_bottom = 0.22700001
-offset_left = 0.19998169
-offset_top = 0.03599739
-offset_right = 80.19998
-offset_bottom = 80.035995
+anchor_left = 0.64400005
+anchor_top = 0.55200005
+anchor_right = 0.64400005
+anchor_bottom = 0.55200005
+offset_left = -10.015991
+offset_top = 0.031982422
+offset_right = 47.98401
+offset_bottom = 56.031982
 
 [node name="ValueLabel" type="Label" parent="TradeZone" unique_id=1199735518]
 layout_mode = 0
-offset_left = 208.0
-offset_top = 4.0
-offset_right = 333.0
-offset_bottom = 36.0
+offset_left = -264.0
+offset_top = -328.0
+offset_right = -139.0
+offset_bottom = -296.0
 theme_override_font_sizes/font_size = 22
 text = "Oferta: 0 / 0"
 horizontal_alignment = 1

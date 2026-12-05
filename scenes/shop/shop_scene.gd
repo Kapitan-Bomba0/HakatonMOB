@@ -12,7 +12,7 @@ extends Control
 @onready var inventory_drawer: Control = $InventoryDrawer
 @onready var grid_container: GridContainer = $InventoryDrawer/ScrollContainer/GridContainer
 @onready var customer_offer_icon: TextureRect = $TradeZone/CustomerOfferSlot
-@onready var player_offer_container: HBoxContainer = $TradeZone/PlayerOfferSlots
+@onready var player_offer_container: Control = $TradeZone/PlayerOfferSlots
 @onready var trade_button: Button = $TradeButton
 @onready var refuse_button: Button = $RefuseButton
 @onready var value_label: Label = $TradeZone/ValueLabel
@@ -136,16 +136,46 @@ func _on_slot_pressed(item: ItemData, source_btn: TextureButton) -> void:
 	offer_btn.texture_normal = item.icon
 	offer_btn.ignore_texture_size = true
 	offer_btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	offer_btn.custom_minimum_size = Vector2(48, 48)
+	offer_btn.size = Vector2(56, 56)
+	offer_btn.pivot_offset = offer_btn.size / 2.0
 	offer_btn.tooltip_text = "%s (Wartość: %d) - kliknij, aby zdjąć" % [item.item_name, item.value]
+	
 	offer_btn.pressed.connect(func():
 		offered_items.erase(item)
+		# Usuwamy z drzewa od razu przed przeliczeniem stosu, żeby przedmioty wyżej opadły
+		player_offer_container.remove_child(offer_btn)
 		offer_btn.queue_free()
+		_restack_player_offers()
 		refresh_inventory_ui()
 		_recalculate_trade()
 	)
+	
 	player_offer_container.add_child(offer_btn)
+	_restack_player_offers(offer_btn)
 	_recalculate_trade()
+
+func _restack_player_offers(newly_added: TextureButton = null) -> void:
+	var stack_step_y: float = 12.0 # Im mniejsza liczba, tym mocniej itemy na siebie nachodzą
+	var children = player_offer_container.get_children()
+	
+	for i in range(children.size()):
+		var btn := children[i] as TextureButton
+		if not btn:
+			continue
+			
+		# Lekkie przesunięcie na boki (zygzak), żeby stos wyglądał naturalnie
+		var offset_x: float = 4.0 if (i % 2 == 1) else -4.0
+		var target_pos := Vector2(offset_x, -i * stack_step_y)
+		
+		if btn == newly_added:
+			# Nowy przedmiot spada z góry na czubek stosu
+			btn.position = target_pos + Vector2(0, -25.0)
+			var drop_tween = create_tween().set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+			drop_tween.tween_property(btn, "position", target_pos, 0.25)
+		else:
+			# Pozostałe przedmioty płynnie opadają, gdy zdejmiesz coś ze środka stosu
+			var settle_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			settle_tween.tween_property(btn, "position", target_pos, 0.15)
 
 func _spawn_next_customer() -> void:
 	is_customer_present = true
