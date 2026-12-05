@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Hakaton"
-run/main_scene="uid://dbne48vkvkji4"
+run/main_scene="uid://xpl3ypudb3ft"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 

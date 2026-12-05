@@ -1,4 +1,4 @@
-[gd_scene format=4 uid="uid://dbne48vkvkji4"]
+[gd_scene format=4 uid="uid://xpl3ypudb3ft"]
 
 [ext_resource type="Script" uid="uid://ca8wn50ij8wa8" path="res://scenes/world/map.gd" id="1_fk7cy"]
 [ext_resource type="Texture2D" uid="uid://cpblat5cnq36q" path="res://assets/sprites/placeholder-thumbnail-document.png" id="2_8x8x7"]
@@ -94,10 +94,10 @@ texture = ExtResource("3_1ogaw")
 [node name="LootSpawner" type="Node2D" parent="." unique_id=410581629 node_paths=PackedStringArray("tile_map", "spawn_zone")]
 visible = false
 script = ExtResource("3_bmcht")
-loot_scene = ExtResource("4_1ogaw")
-spawn_count = 35
 tile_map = NodePath("../TileMapLayer")
 spawn_zone = NodePath("../camera_zones/dungeon")
+loot_scene = ExtResource("4_1ogaw")
+spawn_count = 35
 
 [node name="player" type="CharacterBody2D" parent="." unique_id=1996436821 node_paths=PackedStringArray("tile_map")]
 script = ExtResource("2_e0an3")
