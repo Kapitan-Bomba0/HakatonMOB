@@ -33,6 +33,9 @@ func _physics_process(_delta: float) -> void:
 		try_move(input_dir)
 
 func on_step_finished() -> void:
+	TimeManager.advance_minutes(1)
+	if not tile_map or not tile_map.tile_set:
+		return
 	if not tile_map or not tile_map.tile_set:
 		return
 		

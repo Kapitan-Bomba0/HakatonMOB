@@ -94,10 +94,10 @@ texture = ExtResource("3_1ogaw")
 [node name="LootSpawner" type="Node2D" parent="." unique_id=410581629 node_paths=PackedStringArray("tile_map", "spawn_zone")]
 visible = false
 script = ExtResource("3_bmcht")
-loot_scene = ExtResource("4_1ogaw")
-spawn_count = 35
 tile_map = NodePath("../TileMapLayer")
 spawn_zone = NodePath("../camera_zones/dungeon")
+loot_scene = ExtResource("4_1ogaw")
+spawn_count = 35
 
 [node name="player" type="CharacterBody2D" parent="." unique_id=1996436821 node_paths=PackedStringArray("tile_map")]
 script = ExtResource("2_e0an3")

@@ -18,6 +18,9 @@ var drawer_open_x: float
 var offered_items: Array[ItemData] = []
 
 func _ready() -> void:
+	_sync_time_mode()
+	visibility_changed.connect(_sync_time_mode)
+	
 	drawer_open_x = inventory_drawer.position.x
 	var local_screen_width: float = get_viewport_rect().size.x / scale.x
 	drawer_closed_x = local_screen_width - 95.0
@@ -26,6 +29,9 @@ func _ready() -> void:
 	refresh_inventory_ui()
 	if test_customer:
 		setup_customer(test_customer)
+
+func _sync_time_mode() -> void:
+	TimeManager.set_realtime_mode(is_visible_in_tree())
 
 func _get_inventory() -> Array:
 	var inv_mgr = get_node_or_null("/root/InventoryManager")
@@ -155,4 +161,5 @@ func _on_trade_button_pressed() -> void:
 	refresh_inventory_ui()
 
 func _on_leave_button_pressed() -> void:
+	TimeManager.set_realtime_mode(false)
 	get_tree().change_scene_to_file("res://scenes/world/map.tscn")
