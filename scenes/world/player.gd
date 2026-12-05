@@ -1,11 +1,6 @@
 class_name Player
 extends GridEntity
 
-<<<<<<< HEAD
-# Sygnał dla systemu Oli - informuje, że gracz stanął za ladą
-signal shop_counter_entered
-var in_shop: bool = false
-=======
 const SHOP_SCENE_PATH := "res://scenes/shop/shop_scene.tscn"
 
 var is_hidden: bool = false
@@ -18,10 +13,9 @@ func _ready() -> void:
 	if InventoryManager and InventoryManager.last_player_grid_pos != Vector2i.ZERO:
 		teleport_to_grid(InventoryManager.last_player_grid_pos)
 		InventoryManager.last_player_grid_pos = Vector2i.ZERO
->>>>>>> 06a970386f523c4a72a9d32e9c5906bff31dc2d3
 
 func _physics_process(_delta: float) -> void:
-	if is_moving or in_shop:
+	if is_moving:
 		return
 		
 	var input_dir := Vector2i.ZERO
@@ -53,16 +47,6 @@ func on_step_finished() -> void:
 		is_hidden = tile_data.get_custom_data("is_hiding_spot") == true
 		modulate.a = 0.5 if is_hidden else 1.0
 		
-<<<<<<< HEAD
-	# 2. Sprawdzamy, czy kafelek to drzwi (teleport_to różne od (0,0))
-	var target_cell: Vector2i = tile_data.get_custom_data("teleport_to")
-	if target_cell != Vector2i.ZERO:
-		teleport_to_grid(target_cell)
-		
-	if tile_data.get_custom_data("is_counter") == true:
-		in_shop = true
-		shop_counter_entered.emit()
-=======
 	# 2. Lada sklepowa (tylko jeśli warstwa "is_counter" istnieje w TileSet)
 	if ts.has_custom_data_layer_by_name("is_counter"):
 		if tile_data.get_custom_data("is_counter") == true:
@@ -75,7 +59,6 @@ func on_step_finished() -> void:
 		var target_cell = tile_data.get_custom_data("teleport_to")
 		if target_cell is Vector2i and target_cell != Vector2i.ZERO:
 			teleport_to_grid(target_cell)
->>>>>>> 06a970386f523c4a72a9d32e9c5906bff31dc2d3
 
 func teleport_to_grid(new_grid_pos: Vector2i) -> void:
 	grid_pos = new_grid_pos

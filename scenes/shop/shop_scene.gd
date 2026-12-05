@@ -1,8 +1,7 @@
 extends Control
-signal shop_closed
 
 @export var test_customer: CustomerData
-@export var player_inventory: Array[ItemData] = []
+@export var fallback_inventory: Array[ItemData] = []
 
 @onready var inventory_drawer: Control = $InventoryDrawer
 @onready var grid_container: GridContainer = $InventoryDrawer/GridContainer
@@ -18,12 +17,21 @@ var offered_items: Array[ItemData] = []
 
 func _ready() -> void:
 	drawer_open_x = inventory_drawer.position.x
-	drawer_closed_x = get_viewport_rect().size.x - 40.0
+	drawer_closed_x = get_viewport_rect().size.x - 20.0
 	inventory_drawer.position.x = drawer_closed_x
 	
 	refresh_inventory_ui()
 	if test_customer:
 		setup_customer(test_customer)
+
+func _get_active_inventory() -> Array:
+	if Engine.has_singleton("InventoryManager") or get_node_or_null("/root/InventoryManager"):
+		var inv_mgr = get_node("/root/InventoryManager")
+		if "inventory" in inv_mgr and inv_mgr.inventory.size() > 0:
+			return inv_mgr.inventory
+		elif "items" in inv_mgr and inv_mgr.items.size() > 0:
+			return inv_mgr.items
+	return fallback_inventory
 
 func _on_toggle_button_pressed() -> void:
 	is_drawer_open = !is_drawer_open
@@ -32,11 +40,14 @@ func _on_toggle_button_pressed() -> void:
 	tween.tween_property(inventory_drawer, "position:x", target_x, 0.25)
 
 func refresh_inventory_ui() -> void:
+	var inv = _get_active_inventory()
 	var slots = grid_container.get_children()
 	for i in range(slots.size()):
 		var btn = slots[i] as TextureButton
-		if i < player_inventory.size():
-			btn.texture_normal = player_inventory[i].icon
+		if not btn:
+			continue
+		if i < inv.size() and inv[i] != null:
+			btn.texture_normal = inv[i].icon
 			btn.disabled = false
 			if not btn.pressed.is_connected(_on_slot_pressed):
 				btn.pressed.connect(_on_slot_pressed.bind(i))
@@ -45,11 +56,12 @@ func refresh_inventory_ui() -> void:
 			btn.disabled = true
 
 func _on_slot_pressed(index: int) -> void:
-	if index >= player_inventory.size():
+	var inv = _get_active_inventory()
+	if index >= inv.size():
 		return
-	var item = player_inventory[index]
+	var item = inv[index]
 	if item in offered_items:
-		return # Nie dodawaj 2 razy tego samego slotu
+		return
 		
 	offered_items.append(item)
 	var icon = TextureRect.new()
@@ -65,22 +77,35 @@ func setup_customer(customer: CustomerData) -> void:
 	for c in player_offer_container.get_children():
 		c.queue_free()
 	dialog_text.text = customer.dialogue_greeting
-	customer_offer_icon.texture = customer.offered_item.icon
+	if customer.offered_item:
+		customer_offer_icon.texture = customer.offered_item.icon
 	_recalculate_trade()
 
 func _recalculate_trade() -> void:
+	if not test_customer:
+		return
 	var total = 0
 	for item in offered_items:
 		var val = item.base_value
 		if item.category == test_customer.wanted_category:
 			val = int(val * 1.5)
 		total += val
+		
+	if offered_items.is_empty():
+		dialog_text.text = test_customer.dialogue_greeting
+	elif total < test_customer.required_value:
+		dialog_text.text = "Za mało... Dołóż coś jeszcze."
+	else:
+		dialog_text.text = "To wystarczy. Dobijmy targu!"
+		
 	trade_button.disabled = total < test_customer.required_value
 
 func _on_trade_button_pressed() -> void:
+	var inv = _get_active_inventory()
 	for item in offered_items:
-		player_inventory.erase(item)
-	player_inventory.append(test_customer.offered_item)
+		inv.erase(item)
+	if test_customer.offered_item:
+		inv.append(test_customer.offered_item)
 	
 	offered_items.clear()
 	for c in player_offer_container.get_children():
@@ -89,13 +114,6 @@ func _on_trade_button_pressed() -> void:
 	dialog_text.text = "Dobry interes..."
 	trade_button.disabled = true
 	refresh_inventory_ui()
-	
-func open_shop() -> void:
-	show()
-	refresh_inventory_ui()
-	if test_customer:
-		setup_customer(test_customer)
 
 func _on_leave_button_pressed() -> void:
-	hide()
-	shop_closed.emit()
+	get_tree().change_scene_to_file("res://scenes/world/map.tscn")
