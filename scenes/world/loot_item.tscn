@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bvf7bo4rdm42h"]
 
 [ext_resource type="Script" uid="uid://dr2rkoxir3yf2" path="res://scenes/world/loot_item.gd" id="1_xa6sw"]
+[ext_resource type="Texture2D" uid="uid://4cpw27377d2i" path="res://assets/sprites/pixil-frame-0.png" id="2_qa1yw"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wpnn2"]
 size = Vector2(16, 16)
@@ -9,6 +10,8 @@ size = Vector2(16, 16)
 script = ExtResource("1_xa6sw")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=2010829063]
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("2_qa1yw")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1543643645]
 shape = SubResource("RectangleShape2D_wpnn2")
