@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dsgrpi7xyw4qa" path="res://scenes/shop/shop_scene.gd" id="1_ildct"]
 [ext_resource type="Resource" uid="uid://d3pj4vd6nwfig" path="res://data/npcs/test_npc.tres" id="2_t5lqu"]
+[ext_resource type="Texture2D" uid="uid://b6nxv2lefkpg" path="res://assets/sprites/shopper_2.png" id="4_ildct"]
 [ext_resource type="Texture2D" uid="uid://b7aaxlxr2n34l" path="res://assets/sprites/shopper_1.png" id="6_t5lqu"]
 [ext_resource type="Texture2D" uid="uid://mgi58lcchpkh" path="res://assets/sprites/shop_layout.png" id="7_qvuq5"]
 
@@ -70,6 +71,7 @@ theme = SubResource("Theme_rnx7f")
 script = ExtResource("1_ildct")
 test_customer = ExtResource("2_t5lqu")
 items_json_path = "res://data/items_db.json"
+npc_portraits = Array[Texture2D]([ExtResource("6_t5lqu"), ExtResource("4_ildct")])
 
 [node name="BackgroundWall" type="ColorRect" parent="." unique_id=1385975958]
 layout_mode = 0
