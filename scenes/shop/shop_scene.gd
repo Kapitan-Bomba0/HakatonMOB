@@ -2,7 +2,7 @@ extends Control
 
 @export var test_customer: CustomerData
 ## Ścieżka do pliku JSON z bazą przedmiotów (używana tylko do testów F6, gdy plecak w lochu jest pusty)
-@export_file("*.json") var items_json_path: String = "res://data/items.json"
+@export_file("*.json") var items_json_path: String = "res://data/items_db.json"
 
 @onready var customer_portrait: TextureRect = $CustomerPortrait
 @onready var dialog_bubble: Control = $DialogBubble
@@ -219,7 +219,8 @@ func _on_trade_button_pressed() -> void:
 			inv_mgr.remove_item(item, 1)
 		if test_customer.offered_item:
 			inv_mgr.add_item(test_customer.offered_item, 1)
-		
+		if inv_mgr.has_method("add_exp"):
+			inv_mgr.add_exp(max(15, test_customer.required_value))
 	offered_items.clear()
 	for child in player_offer_container.get_children():
 		child.queue_free()
