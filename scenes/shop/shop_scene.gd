@@ -45,12 +45,9 @@ func _ready() -> void:
 	if test_customer:
 		setup_customer(test_customer)
 
-<<<<<<< Updated upstream
 func _sync_time_mode() -> void:
 	TimeManager.set_realtime_mode(is_visible_in_tree())
 
-func _get_inventory() -> Array:
-=======
 func _load_items_database() -> void:
 	all_database_items.clear()
 	if not FileAccess.file_exists(items_json_path):
@@ -66,18 +63,7 @@ func _load_items_database() -> void:
 			all_database_items.append(ItemData.from_dict(entry))
 		print("Załadowano przedmiotów z bazy: ", all_database_items.size())
 
-func _load_debug_items_from_json(inv_mgr: Node) -> void:
-	if not FileAccess.file_exists(items_json_path):
-		return
-	var file = FileAccess.open(items_json_path, FileAccess.READ)
-	var parsed = JSON.parse_string(file.get_as_text())
-	if typeof(parsed) == TYPE_DICTIONARY and parsed.has("items"):
-		for entry in parsed["items"]:
-			var item := ItemData.from_dict(entry)
-			inv_mgr.add_item(item, 1)
-
 func _get_inventory() -> Array[ItemData]:
->>>>>>> Stashed changes
 	var inv_mgr = get_node_or_null("/root/InventoryManager")
 	if inv_mgr:
 		return inv_mgr.items
