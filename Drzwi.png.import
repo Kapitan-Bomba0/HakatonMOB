@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dyj6b03oheutr"
-path="res://.godot/imported/temp_tile_4.png-c5e9dc14a17b35e2fa0cfa66f9c0a6e5.ctex"
+uid="uid://105rhdkejt6m"
+path="res://.godot/imported/Drzwi.png-dbc3b740194a3985f9ebfdc4aa1a3ab7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://temp_tile_4.png"
-dest_files=["res://.godot/imported/temp_tile_4.png-c5e9dc14a17b35e2fa0cfa66f9c0a6e5.ctex"]
+source_file="res://Drzwi.png"
+dest_files=["res://.godot/imported/Drzwi.png-dbc3b740194a3985f9ebfdc4aa1a3ab7.ctex"]
 
 [params]
 

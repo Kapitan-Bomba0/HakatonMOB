@@ -1,8 +1,9 @@
 [gd_scene format=3 uid="uid://pfx13jgocb6u"]
 
 [ext_resource type="Texture2D" uid="uid://cpblat5cnq36q" path="res://placeholder-thumbnail-document.png" id="1_0ugm7"]
-[ext_resource type="Texture2D" uid="uid://bks8wq7rkx2l" path="res://temp_tile_1.png" id="2_vqaso"]
-[ext_resource type="Texture2D" uid="uid://dyj6b03oheutr" path="res://temp_tile_4.png" id="3_uuaxm"]
+[ext_resource type="Texture2D" uid="uid://bks8wq7rkx2l" path="res://podłoga.png" id="2_vqaso"]
+[ext_resource type="Texture2D" uid="uid://dyj6b03oheutr" path="res://wall.png" id="3_uuaxm"]
+[ext_resource type="Texture2D" uid="uid://105rhdkejt6m" path="res://Drzwi.png" id="4_c3an2"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vqaso"]
 texture = ExtResource("1_0ugm7")
@@ -2103,8 +2104,13 @@ texture = ExtResource("2_vqaso")
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_c3an2"]
 texture = ExtResource("3_uuaxm")
 0:0/0 = 0
-0:0/0/custom_data_0 = true
 0:0/0/custom_data_2 = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vjcy3"]
+texture = ExtResource("4_c3an2")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+0:0/0/custom_data_1 = true
 
 [sub_resource type="TileSet" id="TileSet_8dm62"]
 custom_data_layer_0/name = "walkable"
@@ -2113,9 +2119,14 @@ custom_data_layer_1/name = "is_door"
 custom_data_layer_1/type = 1
 custom_data_layer_2/name = "trigger_shop"
 custom_data_layer_2/type = 1
+custom_data_layer_3/name = "is_counter"
+custom_data_layer_3/type = 1
+custom_data_layer_4/name = "teleport_to"
+custom_data_layer_4/type = 6
 sources/0 = SubResource("TileSetAtlasSource_vqaso")
 sources/1 = SubResource("TileSetAtlasSource_uuaxm")
 sources/2 = SubResource("TileSetAtlasSource_c3an2")
+sources/3 = SubResource("TileSetAtlasSource_vjcy3")
 
 [node name="TileMapLayer" type="TileMapLayer" unique_id=1664823943]
 tile_set = SubResource("TileSet_8dm62")
