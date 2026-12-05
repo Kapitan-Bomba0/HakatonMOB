@@ -1,4 +1,5 @@
 extends Control
+signal shop_closed
 
 @export var test_customer: CustomerData
 @export var player_inventory: Array[ItemData] = []
@@ -88,3 +89,13 @@ func _on_trade_button_pressed() -> void:
 	dialog_text.text = "Dobry interes..."
 	trade_button.disabled = true
 	refresh_inventory_ui()
+	
+func open_shop() -> void:
+	show()
+	refresh_inventory_ui()
+	if test_customer:
+		setup_customer(test_customer)
+
+func _on_leave_button_pressed() -> void:
+	hide()
+	shop_closed.emit()

@@ -1,10 +1,12 @@
 class_name Player
 extends GridEntity
+
 # Sygnał dla systemu Oli - informuje, że gracz stanął za ladą
 signal shop_counter_entered
+var in_shop: bool = false
 
 func _physics_process(_delta: float) -> void:
-	if is_moving:
+	if is_moving or in_shop:
 		return
 		
 	var input_dir := Vector2i.ZERO
@@ -38,6 +40,10 @@ func on_step_finished() -> void:
 	var target_cell: Vector2i = tile_data.get_custom_data("teleport_to")
 	if target_cell != Vector2i.ZERO:
 		teleport_to_grid(target_cell)
+		
+	if tile_data.get_custom_data("is_counter") == true:
+		in_shop = true
+		shop_counter_entered.emit()
 
 func teleport_to_grid(new_grid_pos: Vector2i) -> void:
 	grid_pos = new_grid_pos
