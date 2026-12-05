@@ -1,7 +1,26 @@
 class_name ItemData
 extends Resource
 
-@export var item_name: String
+@export var id: String = ""
+@export var item_name: String = "" # Alias dla kompatybilności z UI Oli
+@export var category: String = "misc" # "herb", "monster_part", "material", "potion", "artifact"
+@export var value: int = 10
+@export var spawn_in_dungeon: bool = true
 @export var icon: Texture2D
-@export var base_value: int = 10
-@export_enum("Weapon", "Potion", "MonsterPart", "Relic") var category: String
+@export_multiline var description: String = ""
+
+# Pomocnicza metoda tworząca obiekt bezpośrednio ze słownika JSON
+static func from_dict(data: Dictionary) -> ItemData:
+	var item := ItemData.new()
+	item.id = data.get("id", "")
+	item.item_name = data.get("name", "Nieznany przedmiot")
+	item.category = data.get("category", "misc")
+	item.value = int(data.get("value", 10))
+	item.spawn_in_dungeon = data.get("spawn_in_dungeon", true)
+	item.description = data.get("description", "")
+	
+	var icon_path: String = data.get("icon", "")
+	if icon_path != "" and ResourceLoader.exists(icon_path):
+		item.icon = load(icon_path)
+		
+	return item
