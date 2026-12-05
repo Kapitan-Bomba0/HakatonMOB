@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://blkhh2wom85f6"]
+
+[ext_resource type="Texture2D" uid="uid://n8xbpqof82h6" path="res://icon.svg" id="1_3hf1h"]
+[ext_resource type="Script" uid="uid://cjy7dshjoen3p" path="res://ItemData.gd" id="1_loyjj"]
+
+[resource]
+script = ExtResource("1_loyjj")
+item_name = "Bone"
+icon = ExtResource("1_3hf1h")
+category = "MonsterPart"
+metadata/_custom_type_script = "uid://cjy7dshjoen3p"
