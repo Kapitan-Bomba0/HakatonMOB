@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bvf7bo4rdm42h"]
 
-[ext_resource type="Script" path="res://scenes/world/loot_item.gd" id="1_xa6sw"]
+[ext_resource type="Script" uid="uid://dr2rkoxir3yf2" path="res://scenes/world/loot_item.gd" id="1_xa6sw"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wpnn2"]
 
