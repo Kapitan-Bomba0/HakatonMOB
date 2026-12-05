@@ -1,15 +1,7 @@
 [gd_resource type="Resource" script_class="CustomerData" format=3 uid="uid://d3pj4vd6nwfig"]
 
-[ext_resource type="Script" uid="uid://b5ihwncpm5ct6" path="res://scripts/CustomerData.gd" id="1_2rmo5"]
-[ext_resource type="Resource" uid="uid://6nu8aw060dof" path="res://data/items/potion.tres" id="1_2xltk"]
-[ext_resource type="Texture2D" uid="uid://n8xbpqof82h6" path="res://icon.svg" id="2_pp6l6"]
+[ext_resource type="Script" uid="uid://b5ihwncpm5ct6" path="res://scripts/CustomerData.gd" id="1_us8pf"]
 
 [resource]
-script = ExtResource("1_2rmo5")
-npc_name = "NPC"
-portrait = ExtResource("2_pp6l6")
-dialogue_greeting = "Daj mi coś cennego!!!"
-wanted_category = "MonsterPart"
-offered_item = ExtResource("1_2xltk")
-required_value = 20
+script = ExtResource("1_us8pf")
 metadata/_custom_type_script = "uid://b5ihwncpm5ct6"
