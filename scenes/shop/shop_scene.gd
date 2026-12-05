@@ -3,6 +3,9 @@ extends Control
 @export var test_customer: CustomerData
 ## Ścieżka do pliku JSON z bazą przedmiotów (używana tylko do testów F6, gdy plecak w lochu jest pusty)
 @export_file("*.json") var items_json_path: String = "res://data/items_db.json"
+@export var npc_portraits: Array[Texture2D] = []
+@export var max_wait_seconds: int = 20
+
 
 @onready var customer_portrait: TextureRect = $CustomerPortrait
 @onready var dialog_bubble: Control = $DialogBubble
@@ -10,7 +13,7 @@ extends Control
 @onready var inventory_drawer: Control = $InventoryDrawer
 @onready var grid_container: GridContainer = $InventoryDrawer/ScrollContainer/GridContainer
 @onready var customer_offer_icon: TextureRect = $TradeZone/CustomerOfferSlot
-@onready var player_offer_container: HBoxContainer = $TradeZone/PlayerOfferSlots
+@onready var player_offer_container: Control = $TradeZone/PlayerOfferSlots
 @onready var trade_button: Button = $TradeButton
 @onready var refuse_button: Button = $RefuseButton
 @onready var value_label: Label = $TradeZone/ValueLabel
@@ -21,10 +24,16 @@ var drawer_open_x: float
 var offered_items: Array[ItemData] = []
 var all_database_items: Array[ItemData] = []
 
+var customer_home_pos: Vector2
+var is_customer_present: bool = false
+var wait_accumulator: float = 0.0
+var seconds_waited: int = 0
+
 func _ready() -> void:
 	_sync_time_mode()
 	visibility_changed.connect(_sync_time_mode)
 	
+	customer_home_pos = customer_portrait.position
 	drawer_open_x = inventory_drawer.position.x
 	var local_screen_width: float = get_viewport_rect().size.x / scale.x
 	drawer_closed_x = local_screen_width - 95.0
@@ -42,8 +51,24 @@ func _ready() -> void:
 				inv_mgr.add_item(item, 1)
 			
 	refresh_inventory_ui()
+	
+	# Pierwszy klient wchodzi od razu po wejściu do sklepu
 	if test_customer:
-		setup_customer(test_customer)
+		_spawn_next_customer()
+
+func _process(delta: float) -> void:
+	if is_customer_present:
+		return
+		
+	wait_accumulator += delta
+	if wait_accumulator >= 1.0:
+		wait_accumulator -= 1.0
+		seconds_waited += 1
+		
+		# Szansa rośnie co sekundę: 1s = 5%, 2s = 10%, ..., 20s = 100% (gwarantowane)
+		var spawn_chance: float = float(seconds_waited) / float(max_wait_seconds)
+		if seconds_waited >= max_wait_seconds or randf() < spawn_chance:
+			_spawn_next_customer()
 
 func _sync_time_mode() -> void:
 	TimeManager.set_realtime_mode(is_visible_in_tree())
@@ -76,7 +101,6 @@ func _on_toggle_button_pressed() -> void:
 	tween.tween_property(inventory_drawer, "position:x", target_x, 0.25)
 
 func refresh_inventory_ui() -> void:
-	# Czyścimy stare sloty i generujemy dokładnie tyle, ile jest zebranych przedmiotów
 	for child in grid_container.get_children():
 		child.queue_free()
 		
@@ -91,7 +115,6 @@ func refresh_inventory_ui() -> void:
 		btn.ignore_texture_size = true
 		btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 		btn.custom_minimum_size = Vector2(52, 52)
-		# Pozwala przewijać ScrollContainer kółkiem myszy nawet nad przyciskiem
 		btn.mouse_filter = Control.MOUSE_FILTER_PASS
 		btn.tooltip_text = "%s (%s)\nWartość: %d\n%s" % [item.item_name, item.category, item.value, item.description]
 		
@@ -114,16 +137,57 @@ func _on_slot_pressed(item: ItemData, source_btn: TextureButton) -> void:
 	offer_btn.texture_normal = item.icon
 	offer_btn.ignore_texture_size = true
 	offer_btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	offer_btn.custom_minimum_size = Vector2(48, 48)
+	offer_btn.size = Vector2(56, 56)
+	offer_btn.pivot_offset = offer_btn.size / 2.0
 	offer_btn.tooltip_text = "%s (Wartość: %d) - kliknij, aby zdjąć" % [item.item_name, item.value]
+	
 	offer_btn.pressed.connect(func():
 		offered_items.erase(item)
+		# Usuwamy z drzewa od razu przed przeliczeniem stosu, żeby przedmioty wyżej opadły
+		player_offer_container.remove_child(offer_btn)
 		offer_btn.queue_free()
+		_restack_player_offers()
 		refresh_inventory_ui()
 		_recalculate_trade()
 	)
+	
 	player_offer_container.add_child(offer_btn)
+	_restack_player_offers(offer_btn)
 	_recalculate_trade()
+
+func _restack_player_offers(newly_added: TextureButton = null) -> void:
+	var stack_step_y: float = 12.0 # Im mniejsza liczba, tym mocniej itemy na siebie nachodzą
+	var children = player_offer_container.get_children()
+	
+	for i in range(children.size()):
+		var btn := children[i] as TextureButton
+		if not btn:
+			continue
+			
+		# Lekkie przesunięcie na boki (zygzak), żeby stos wyglądał naturalnie
+		var offset_x: float = 4.0 if (i % 2 == 1) else -4.0
+		var target_pos := Vector2(offset_x, -i * stack_step_y)
+		
+		if btn == newly_added:
+			# Nowy przedmiot spada z góry na czubek stosu
+			btn.position = target_pos + Vector2(0, -25.0)
+			var drop_tween = create_tween().set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+			drop_tween.tween_property(btn, "position", target_pos, 0.25)
+		else:
+			# Pozostałe przedmioty płynnie opadają, gdy zdejmiesz coś ze środka stosu
+			var settle_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			settle_tween.tween_property(btn, "position", target_pos, 0.15)
+
+func _spawn_next_customer() -> void:
+	is_customer_present = true
+	seconds_waited = 0
+	wait_accumulator = 0.0
+	
+	if not npc_portraits.is_empty():
+		customer_portrait.texture = npc_portraits.pick_random()
+		
+	var next_customer: CustomerData = test_customer.duplicate() if test_customer else CustomerData.new()
+	setup_customer(next_customer)
 
 func setup_customer(customer: CustomerData) -> void:
 	test_customer = customer
@@ -151,9 +215,10 @@ func setup_customer(customer: CustomerData) -> void:
 		value_label.text = ""
 		
 	# 3. Animacja wejścia NPC-a zza lewego słupa na środek lady
-	var target_pos: Vector2 = customer_portrait.position
+	var target_pos: Vector2 = customer_home_pos
 	var base_y: float = target_pos.y
 	customer_portrait.position.x = -customer_portrait.size.x - 50.0
+	customer_portrait.position.y = base_y
 	
 	var move_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	move_tween.tween_property(customer_portrait, "position:x", target_pos.x, 0.8)
@@ -178,7 +243,6 @@ func setup_customer(customer: CustomerData) -> void:
 			customer.offered_item.value,
 			customer.offered_item.description
 		]
-		# Delikatna animacja położenia przedmiotu na ladzie
 		customer_offer_icon.scale = Vector2(0.5, 0.5)
 		var item_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		item_tween.tween_property(customer_offer_icon, "scale", Vector2(1.0, 1.0), 0.25)
@@ -240,6 +304,11 @@ func _on_trade_button_pressed() -> void:
 	if customer_portrait:
 		var exit_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 		exit_tween.tween_property(customer_portrait, "position:x", -customer_portrait.size.x - 50.0, 0.6)
+		await exit_tween.finished
+		
+	is_customer_present = false
+	seconds_waited = 0
+	wait_accumulator = 0.0
 
 func _on_refuse_button_pressed() -> void:
 	if not test_customer:
@@ -264,6 +333,11 @@ func _on_refuse_button_pressed() -> void:
 	if customer_portrait:
 		var exit_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 		exit_tween.tween_property(customer_portrait, "position:x", -customer_portrait.size.x - 50.0, 0.6)
+		await exit_tween.finished
+		
+	is_customer_present = false
+	seconds_waited = 0
+	wait_accumulator = 0.0
 
 func _on_leave_button_pressed() -> void:
 	TimeManager.set_realtime_mode(false)
