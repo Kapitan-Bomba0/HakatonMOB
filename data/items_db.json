@@ -1,0 +1,184 @@
+{
+  "items": [
+    {
+      "id": "cave_moss",
+      "name": "Mech jaskiniowy",
+      "category": "herb",
+      "value": 5,
+      "spawn_in_dungeon": true,
+      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "description": "Wilgotny mech zeskrobany ze ścian korytarza."
+    },
+    {
+      "id": "blind_shroom",
+      "name": "Ślepy grzyb",
+      "category": "herb",
+      "value": 10,
+      "spawn_in_dungeon": true,
+      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "description": "Rośnie wyłącznie w całkowitej ciemności."
+    },
+    {
+      "id": "blood_fern",
+      "name": "Krwawa paproć",
+      "category": "herb",
+      "value": 10,
+      "spawn_in_dungeon": true,
+      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "description": "Liście barwią palce na szkarłatny kolor."
+    },
+    {
+      "id": "nightshade",
+      "name": "Wilcza jagoda",
+      "category": "herb",
+      "value": 15,
+      "spawn_in_dungeon": true,
+      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "description": "Trująca dla ludzi, lecz smakuje niektórym potworom."
+    },
+    {
+      "id": "ghost_lichen",
+      "name": "Widmowy porost",
+      "category": "herb",
+      "value": 20,
+      "spawn_in_dungeon": true,
+      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "description": "Zimny w dotyku, lekko fosforyzuje."
+    },
+    {
+      "id": "rat_tail",
+      "name": "Szczurzy ogon",
+      "category": "monster_part",
+      "value": 10,
+      "spawn_in_dungeon": true,
+      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "description": "Podstawowe trofeum początkującego łowcy."
+    },
+    {
+      "id": "bat_wing",
+      "name": "Skrzydło nietoperza",
+      "category": "monster_part",
+      "value": 15,
+      "spawn_in_dungeon": true,
+      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "description": "Błoniaste skrzydło przydatne w alchemii."
+    },
+    {
+      "id": "goblin_tooth",
+      "name": "Ząb goblina",
+      "category": "monster_part",
+      "value": 20,
+      "spawn_in_dungeon": true,
+      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "description": "Ostry i pożądany przez inne gobliny jako ozdoba."
+    },
+    {
+      "id": "skeleton_bone",
+      "name": "Żebro szkieleta",
+      "category": "monster_part",
+      "value": 30,
+      "spawn_in_dungeon": true,
+      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "description": "Solidna kość przesiąknięta nekromantyczną energią."
+    },
+    {
+      "id": "spider_fang",
+      "name": "Kieł pająka jaskiniowego",
+      "category": "monster_part",
+      "value": 40,
+      "spawn_in_dungeon": true,
+      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "description": "Wciąż sączy się z niego kropla paraliżującego jadu."
+    },
+    {
+      "id": "ghoul_claw",
+      "name": "Pazur ghula",
+      "category": "monster_part",
+      "value": 50,
+      "spawn_in_dungeon": true,
+      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "description": "Zakrzywiony szpon wywołujący gorączkę."
+    },
+    {
+      "id": "troll_blood",
+      "name": "Krew trolla",
+      "category": "monster_part",
+      "value": 75,
+      "spawn_in_dungeon": false,
+      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "description": "Gęsta, ciemnozielona ciecz, która sama zasklepia rany."
+    },
+    {
+      "id": "empty_vial",
+      "name": "Pusta fiolka",
+      "category": "material",
+      "value": 15,
+      "spawn_in_dungeon": true,
+      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "description": "Grube szkło odporne na wrzące wywary."
+    },
+    {
+      "id": "rusty_scrap",
+      "name": "Zardzewiały złom",
+      "category": "material",
+      "value": 20,
+      "spawn_in_dungeon": true,
+      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "description": "Resztki pancerza po poprzednich śmiałkach."
+    },
+    {
+      "id": "silver_dust",
+      "name": "Srebrny pył",
+      "category": "material",
+      "value": 45,
+      "spawn_in_dungeon": false,
+      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "description": "Drobno starte srebro niezbędne przeciw upiorom."
+    },
+    {
+      "id": "weak_healing_potion",
+      "name": "Słaba mikstura leczenia",
+      "category": "potion",
+      "value": 40,
+      "spawn_in_dungeon": false,
+      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "description": "Zamyka powierzchowne rany. Podstawowy towar dla ludzi."
+    },
+    {
+      "id": "antidote_vial",
+      "name": "Odtrutka",
+      "category": "potion",
+      "value": 50,
+      "spawn_in_dungeon": false,
+      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "description": "Neutralizuje jad pająków i opary grzybów."
+    },
+    {
+      "id": "night_vision_brew",
+      "name": "Wywar kociego oka",
+      "category": "potion",
+      "value": 65,
+      "spawn_in_dungeon": false,
+      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "description": "Pozwala widzieć w mroku lochu bez pochodni."
+    },
+    {
+      "id": "cursed_amulet",
+      "name": "Przeklęty amulet",
+      "category": "artifact",
+      "value": 100,
+      "spawn_in_dungeon": true,
+      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "description": "Szept wydobywający się ze środka przyprawia o dreszcze."
+    },
+    {
+      "id": "dragon_egg",
+      "name": "Jajo smoka",
+      "category": "artifact",
+      "value": 300,
+      "spawn_in_dungeon": false,
+      "icon": "res://assets/sprites/pixil-frame-0.png",
+      "description": "Bezcenny artefakt. Warte fortunę w miksturach."
+    }
+  ]
+}

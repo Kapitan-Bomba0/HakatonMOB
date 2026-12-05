@@ -8,9 +8,6 @@
 [ext_resource type="Script" uid="uid://bp1isdcjhwhmo" path="res://scenes/world/camera_zone.gd" id="3_e0an3"]
 [ext_resource type="Texture2D" uid="uid://4cpw27377d2i" path="res://assets/sprites/pixil-frame-0.png" id="3_p5pve"]
 [ext_resource type="PackedScene" uid="uid://bvf7bo4rdm42h" path="res://scenes/world/loot_item.tscn" id="4_1ogaw"]
-[ext_resource type="Script" uid="uid://cjy7dshjoen3p" path="res://scripts/ItemData.gd" id="4_5y7t6"]
-[ext_resource type="Resource" uid="uid://6nu8aw060dof" path="res://data/items/potion.tres" id="5_1ogaw"]
-[ext_resource type="Resource" uid="uid://blkhh2wom85f6" path="res://data/items/bone.tres" id="6_8x8x7"]
 [ext_resource type="PackedScene" uid="uid://brsewu10l0uhd" path="res://scenes/shop/shop_scene.tscn" id="6_o4nha"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wpnn2"]
@@ -32,12 +29,11 @@ position = Vector2(10.500015, 0.99998426)
 scale = Vector2(0.51953125, 0.49722221)
 texture = ExtResource("3_1ogaw")
 
-[node name="LootSpawner" type="Node2D" parent="." unique_id=410581629 node_paths=PackedStringArray("tile_map", "dungeon_zone")]
+[node name="LootSpawner" type="Node2D" parent="." unique_id=410581629 node_paths=PackedStringArray("tile_map", "spawn_zone")]
 script = ExtResource("3_bmcht")
 tile_map = NodePath("../TileMapLayer")
-dungeon_zone = NodePath("../camera_zones/dungeon")
+spawn_zone = NodePath("../camera_zones/dungeon")
 loot_scene = ExtResource("4_1ogaw")
-possible_items = Array[ExtResource("4_5y7t6")]([ExtResource("5_1ogaw"), ExtResource("6_8x8x7")])
 spawn_count = 200
 
 [node name="player" type="CharacterBody2D" parent="." unique_id=1996436821 node_paths=PackedStringArray("tile_map")]

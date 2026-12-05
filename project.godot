@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 InventoryManager="*uid://fn08gdmc3213"
 TimeManager="*uid://bv2ulbnr4qdyb"
+ItemDatabase="*uid://bc5ttibv7rmce"
 
 [display]
 
