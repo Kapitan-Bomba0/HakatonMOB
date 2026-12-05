@@ -18,9 +18,10 @@ var drawer_open_x: float
 var offered_items: Array[ItemData] = []
 
 func _ready() -> void:
-	# Ustawienie pozycji wysuwanej szuflady ekwipunku
 	drawer_open_x = inventory_drawer.position.x
-	drawer_closed_x = get_viewport_rect().size.x - 20.0
+	var local_screen_width: float = get_viewport_rect().size.x / scale.x
+	# Chowa ciało szuflady dokładnie za wewnętrzną krawędzią prawej belki (ok. 95 px od prawej)
+	drawer_closed_x = local_screen_width - 95.0
 	inventory_drawer.position.x = drawer_closed_x
 	
 	refresh_inventory_ui()

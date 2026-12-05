@@ -6,6 +6,7 @@
 [ext_resource type="Resource" uid="uid://blkhh2wom85f6" path="res://data/items/bone.tres" id="4_qvuq5"]
 [ext_resource type="Resource" uid="uid://6nu8aw060dof" path="res://data/items/potion.tres" id="5_rnx7f"]
 [ext_resource type="Texture2D" uid="uid://b7aaxlxr2n34l" path="res://assets/sprites/shopper_1.png" id="6_t5lqu"]
+[ext_resource type="Texture2D" uid="uid://mgi58lcchpkh" path="res://assets/sprites/shop_layout.png" id="7_qvuq5"]
 
 [node name="ShopScene" type="Control" unique_id=286326247]
 layout_mode = 3
@@ -28,79 +29,34 @@ color = Color(0.29998457, 0.27799663, 0.26256147, 1)
 
 [node name="CustomerPortrait" type="TextureRect" parent="." unique_id=56324113]
 layout_mode = 0
-offset_left = 414.0
-offset_top = 136.0
-offset_right = 784.0
-offset_bottom = 480.0
+offset_left = 462.0
+offset_top = 206.0
+offset_right = 756.0
+offset_bottom = 544.0
 texture = ExtResource("6_t5lqu")
 expand_mode = 1
 stretch_mode = 4
 
-[node name="Counter" type="ColorRect" parent="." unique_id=330251293]
-layout_mode = 0
-offset_left = 4.0
-offset_top = 475.0
-offset_right = 1278.0
-offset_bottom = 702.0
-color = Color(0.35122427, 0.26671016, 0.18098906, 1)
-
-[node name="DialogBubble" type="Panel" parent="." unique_id=1282027815]
-layout_mode = 0
-offset_left = 129.0
-offset_top = 89.0
-offset_right = 510.0
-offset_bottom = 243.0
-
-[node name="DialogText" type="RichTextLabel" parent="DialogBubble" unique_id=355471942]
-layout_mode = 0
-offset_left = -3.0
-offset_top = 3.0
-offset_right = 378.0
-offset_bottom = 148.0
-
-[node name="TradeZone" type="HBoxContainer" parent="." unique_id=760831032]
-layout_mode = 0
-offset_left = 225.0
-offset_top = 465.0
-offset_right = 535.0
-offset_bottom = 545.0
-
-[node name="CustomerOfferSlot" type="TextureRect" parent="TradeZone" unique_id=227588093]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-
-[node name="PlayerOfferSlots" type="HBoxContainer" parent="TradeZone" unique_id=45550675]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-
-[node name="TradeButton" type="Button" parent="." unique_id=1835333956]
-layout_mode = 0
-offset_left = 510.0
-offset_top = 572.0
-offset_right = 678.0
-offset_bottom = 630.0
-text = "Wymień
-"
-
 [node name="InventoryDrawer" type="Panel" parent="." unique_id=1829779327]
 layout_mode = 0
-offset_left = 1214.0
-offset_top = 18.0
-offset_right = 1518.0
-offset_bottom = 480.0
+offset_left = 852.0
+offset_top = 34.0
+offset_right = 1262.0
+offset_bottom = 496.0
 
 [node name="ToggleButton" type="Button" parent="InventoryDrawer" unique_id=340849818]
+z_index = 10
 layout_mode = 0
-offset_right = 49.0
+offset_left = -44.0
 offset_bottom = 52.0
 text = "<"
 
 [node name="GridContainer" type="GridContainer" parent="InventoryDrawer" unique_id=739536558]
 layout_mode = 0
-offset_left = 6.0
+offset_left = 60.0
 offset_top = 10.0
 offset_right = 306.0
-offset_bottom = 310.0
+offset_bottom = 276.0
 columns = 2
 
 [node name="TextureButton" type="TextureButton" parent="InventoryDrawer/GridContainer" unique_id=1628981699]
@@ -127,12 +83,71 @@ layout_mode = 2
 ignore_texture_size = true
 stretch_mode = 5
 
+[node name="CounterForeground" type="TextureRect" parent="." unique_id=425980702]
+layout_mode = 0
+offset_left = 2.0
+offset_top = -4.0
+offset_right = 1298.0
+offset_bottom = 718.0
+mouse_filter = 2
+texture = ExtResource("7_qvuq5")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="Counter" type="ColorRect" parent="." unique_id=330251293]
+visible = false
+layout_mode = 0
+offset_left = 4.0
+offset_top = 475.0
+offset_right = 1278.0
+offset_bottom = 702.0
+color = Color(0.35122427, 0.26671016, 0.18098906, 1)
+
+[node name="DialogBubble" type="Panel" parent="." unique_id=1282027815]
+layout_mode = 0
+offset_left = 129.0
+offset_top = 89.0
+offset_right = 510.0
+offset_bottom = 243.0
+
+[node name="DialogText" type="RichTextLabel" parent="DialogBubble" unique_id=355471942]
+layout_mode = 0
+offset_left = -3.0
+offset_top = 3.0
+offset_right = 378.0
+offset_bottom = 148.0
+
+[node name="TradeZone" type="HBoxContainer" parent="." unique_id=760831032]
+layout_mode = 0
+offset_left = 456.0
+offset_top = 558.0
+offset_right = 766.0
+offset_bottom = 638.0
+mouse_filter = 2
+
+[node name="CustomerOfferSlot" type="TextureRect" parent="TradeZone" unique_id=227588093]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+
+[node name="PlayerOfferSlots" type="HBoxContainer" parent="TradeZone" unique_id=45550675]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+
+[node name="TradeButton" type="Button" parent="." unique_id=1835333956]
+layout_mode = 0
+offset_left = 512.0
+offset_top = 652.0
+offset_right = 680.0
+offset_bottom = 710.0
+text = "Wymień
+"
+
 [node name="LeaveButton" type="Button" parent="." unique_id=1469292073]
 layout_mode = 0
 offset_right = 8.0
 offset_bottom = 8.0
 text = "Odejdź od lady"
 
-[connection signal="pressed" from="TradeButton" to="." method="_on_trade_button_pressed"]
 [connection signal="pressed" from="InventoryDrawer/ToggleButton" to="." method="_on_toggle_button_pressed"]
+[connection signal="pressed" from="TradeButton" to="." method="_on_trade_button_pressed"]
 [connection signal="pressed" from="LeaveButton" to="." method="_on_leave_button_pressed"]
