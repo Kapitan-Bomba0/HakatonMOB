@@ -3,9 +3,11 @@ extends Control
 @export var test_customer: CustomerData
 @export var test_inventory: Array[ItemData] = []
 
+@onready var customer_portrait: TextureRect = $CustomerPortrait # Zmień nazwę, jeśli w drzewie sceny nazywa się inaczej!
+@onready var dialog_bubble: Control = $DialogBubble
+@onready var dialog_text: RichTextLabel = $DialogBubble/DialogText
 @onready var inventory_drawer: Control = $InventoryDrawer
 @onready var grid_container: GridContainer = $InventoryDrawer/GridContainer
-@onready var dialog_text: RichTextLabel = $DialogBubble/DialogText
 @onready var customer_offer_icon: TextureRect = $TradeZone/CustomerOfferSlot
 @onready var player_offer_container: HBoxContainer = $TradeZone/PlayerOfferSlots
 @onready var trade_button: Button = $TradeButton
@@ -95,11 +97,33 @@ func setup_customer(customer: CustomerData) -> void:
 	for child in player_offer_container.get_children():
 		child.queue_free()
 		
-	dialog_text.text = customer.dialogue_greeting
+	# 1. Blokujemy guziki i chowamy dymek na czas wejścia NPC-a
+	trade_button.disabled = true
+	dialog_bubble.visible = false
 	if customer.offered_item:
 		customer_offer_icon.texture = customer.offered_item.icon
+		
+	# 2. Zapamiętujemy docelową pozycję ze sceny (środek) i przesuwamy NPC-a poza lewą krawędź
+	var target_pos: Vector2 = customer_portrait.position
+	var base_y: float = target_pos.y
+	customer_portrait.position.x = -customer_portrait.size.x - 50.0
+	
+	# 3. Płynny przejazd z lewej strony na środek (0.8 sekundy)
+	var move_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	move_tween.tween_property(customer_portrait, "position:x", target_pos.x, 0.8)
+	
+	# 4. Opcjonalny efekt "kroków" (delikatne podskakiwanie góra-dół w trakcie marszu)
+	var step_tween = create_tween().set_loops(4)
+	step_tween.tween_property(customer_portrait, "position:y", base_y - 10.0, 0.1)
+	step_tween.tween_property(customer_portrait, "position:y", base_y, 0.1)
+	
+	# 5. Czekamy, aż NPC dojdzie na środek, a potem pokazujemy dymek i witamy gracza
+	await move_tween.finished
+	customer_portrait.position = target_pos # Upewniamy się, że stoi równo na miejscu
+	
+	dialog_bubble.visible = true
+	dialog_text.text = customer.dialogue_greeting
 	_recalculate_trade()
-
 # Przelicza wartość przedmiotów na ladzie i zmienia tekst w dymku
 func _recalculate_trade() -> void:
 	if not test_customer:

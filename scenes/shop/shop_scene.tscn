@@ -2,7 +2,10 @@
 
 [ext_resource type="Script" uid="uid://dsgrpi7xyw4qa" path="res://scenes/shop/shop_scene.gd" id="1_ildct"]
 [ext_resource type="Resource" uid="uid://d3pj4vd6nwfig" path="res://data/npcs/test_npc.tres" id="2_t5lqu"]
-[ext_resource type="Texture2D" uid="uid://n8xbpqof82h6" path="res://icon.svg" id="5_8i8uj"]
+[ext_resource type="Script" uid="uid://cjy7dshjoen3p" path="res://scripts/ItemData.gd" id="3_t5lqu"]
+[ext_resource type="Resource" uid="uid://blkhh2wom85f6" path="res://data/items/bone.tres" id="4_qvuq5"]
+[ext_resource type="Resource" uid="uid://6nu8aw060dof" path="res://data/items/potion.tres" id="5_rnx7f"]
+[ext_resource type="Texture2D" uid="uid://b7aaxlxr2n34l" path="res://assets/sprites/shopper_1.png" id="6_t5lqu"]
 
 [node name="ShopScene" type="Control" unique_id=286326247]
 layout_mode = 3
@@ -14,21 +17,24 @@ grow_vertical = 2
 scale = Vector2(0.5, 0.5)
 script = ExtResource("1_ildct")
 test_customer = ExtResource("2_t5lqu")
+test_inventory = Array[ExtResource("3_t5lqu")]([ExtResource("4_qvuq5"), ExtResource("4_qvuq5"), ExtResource("5_rnx7f")])
 
 [node name="BackgroundWall" type="ColorRect" parent="." unique_id=1385975958]
 layout_mode = 0
 offset_top = -6.0
 offset_right = 1276.0
 offset_bottom = 716.0
-color = Color(0.3021913, 0.33039516, 0.16383728, 1)
+color = Color(0.29998457, 0.27799663, 0.26256147, 1)
 
-[node name="CostumerPortrait" type="TextureRect" parent="." unique_id=56324113]
+[node name="CustomerPortrait" type="TextureRect" parent="." unique_id=56324113]
 layout_mode = 0
-offset_left = 400.0
-offset_top = 298.0
-offset_right = 579.0
-offset_bottom = 468.0
-texture = ExtResource("5_8i8uj")
+offset_left = 414.0
+offset_top = 136.0
+offset_right = 784.0
+offset_bottom = 480.0
+texture = ExtResource("6_t5lqu")
+expand_mode = 1
+stretch_mode = 4
 
 [node name="Counter" type="ColorRect" parent="." unique_id=330251293]
 layout_mode = 0
@@ -47,9 +53,10 @@ offset_bottom = 243.0
 
 [node name="DialogText" type="RichTextLabel" parent="DialogBubble" unique_id=355471942]
 layout_mode = 0
-offset_top = 4.0
-offset_right = 381.0
-offset_bottom = 149.0
+offset_left = -3.0
+offset_top = 3.0
+offset_right = 378.0
+offset_bottom = 148.0
 
 [node name="TradeZone" type="HBoxContainer" parent="." unique_id=760831032]
 layout_mode = 0
@@ -68,19 +75,19 @@ layout_mode = 2
 
 [node name="TradeButton" type="Button" parent="." unique_id=1835333956]
 layout_mode = 0
-offset_left = 293.0
+offset_left = 510.0
 offset_top = 572.0
-offset_right = 461.0
+offset_right = 678.0
 offset_bottom = 630.0
 text = "Wymień
 "
 
 [node name="InventoryDrawer" type="Panel" parent="." unique_id=1829779327]
 layout_mode = 0
-offset_left = 976.0
-offset_top = 32.0
-offset_right = 1280.0
-offset_bottom = 494.0
+offset_left = 1214.0
+offset_top = 18.0
+offset_right = 1518.0
+offset_bottom = 480.0
 
 [node name="ToggleButton" type="Button" parent="InventoryDrawer" unique_id=340849818]
 layout_mode = 0
@@ -90,26 +97,26 @@ text = "<"
 
 [node name="GridContainer" type="GridContainer" parent="InventoryDrawer" unique_id=739536558]
 layout_mode = 0
-offset_left = 53.0
-offset_top = 9.0
-offset_right = 353.0
-offset_bottom = 309.0
+offset_left = 6.0
+offset_top = 10.0
+offset_right = 306.0
+offset_bottom = 310.0
 columns = 2
 
 [node name="TextureButton" type="TextureButton" parent="InventoryDrawer/GridContainer" unique_id=1628981699]
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 ignore_texture_size = true
 stretch_mode = 5
 
 [node name="TextureButton2" type="TextureButton" parent="InventoryDrawer/GridContainer" unique_id=263897645]
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 ignore_texture_size = true
 stretch_mode = 5
 
 [node name="TextureButton3" type="TextureButton" parent="InventoryDrawer/GridContainer" unique_id=1955945194]
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 ignore_texture_size = true
 stretch_mode = 5
