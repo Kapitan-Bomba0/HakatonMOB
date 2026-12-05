@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://dr2rkoxir3yf2" path="res://scenes/world/loot_item.gd" id="1_xa6sw"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wpnn2"]
+size = Vector2(16, 16)
 
 [node name="loot_item" type="Area2D" unique_id=1365128006]
 script = ExtResource("1_xa6sw")
@@ -11,3 +12,9 @@ script = ExtResource("1_xa6sw")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1543643645]
 shape = SubResource("RectangleShape2D_wpnn2")
+
+[node name="ProgressBar" type="ProgressBar" parent="." unique_id=934812843]
+offset_left = -12.0
+offset_top = -16.0
+offset_right = 12.0
+offset_bottom = 11.0
