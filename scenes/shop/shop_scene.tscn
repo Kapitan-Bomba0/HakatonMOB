@@ -13,6 +13,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+scale = Vector2(0.5, 0.5)
 script = ExtResource("1_ildct")
 test_customer = ExtResource("2_t5lqu")
 player_inventory = Array[ExtResource("3_qvuq5")]([ExtResource("4_rnx7f"), ExtResource("4_rnx7f")])
@@ -20,8 +21,8 @@ player_inventory = Array[ExtResource("3_qvuq5")]([ExtResource("4_rnx7f"), ExtRes
 [node name="BackgroundWall" type="ColorRect" parent="." unique_id=1385975958]
 layout_mode = 0
 offset_top = -6.0
-offset_right = 1150.0
-offset_bottom = 644.0
+offset_right = 1276.0
+offset_bottom = 716.0
 color = Color(0.3021913, 0.33039516, 0.16383728, 1)
 
 [node name="CostumerPortrait" type="TextureRect" parent="." unique_id=56324113]
@@ -36,8 +37,8 @@ texture = ExtResource("5_8i8uj")
 layout_mode = 0
 offset_left = 4.0
 offset_top = 475.0
-offset_right = 1149.0
-offset_bottom = 644.0
+offset_right = 1278.0
+offset_bottom = 702.0
 color = Color(0.35122427, 0.26671016, 0.18098906, 1)
 
 [node name="DialogBubble" type="Panel" parent="." unique_id=1282027815]
@@ -81,8 +82,8 @@ text = "Wymień
 layout_mode = 0
 offset_left = 776.0
 offset_top = 61.0
-offset_right = 1133.0
-offset_bottom = 520.0
+offset_right = 1222.0
+offset_bottom = 546.0
 
 [node name="ToggleButton" type="Button" parent="InventoryDrawer" unique_id=340849818]
 layout_mode = 0
