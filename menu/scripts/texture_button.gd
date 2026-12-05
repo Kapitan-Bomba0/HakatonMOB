@@ -4,7 +4,7 @@ class_name animated_texture_button
 
 # transformacje
 const REST_SCALE := Vector2.ONE
-const HOVER_SCALE := Vector2(1.1, 1.1)
+const HOVER_SCALE := Vector2(1.05, 1.05)
 const SQUASH_SCALE := Vector2(1.15, 0.9)
 # timing
 const HOVER_TIME := 0.2
