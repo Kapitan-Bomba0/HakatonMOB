@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bjjjybd2fu8hb"]
 
+[ext_resource type="Script" uid="uid://cirufsoqcgqk5" path="res://scripts/main_menu.gd" id="1_glbon"]
 [ext_resource type="Texture2D" uid="uid://4xfc4cahew4r" path="res://temporary_sprites_menu/start_normal.png" id="1_jix8l"]
 [ext_resource type="Script" uid="uid://b1jij6bxnfgus" path="res://menu/scripts/texture_button.gd" id="2_glbon"]
 [ext_resource type="Texture2D" uid="uid://rb150jd2oy5a" path="res://temporary_sprites_menu/settings_normal.png" id="3_nlkkf"]
@@ -12,6 +13,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_glbon")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=898207172]
 layout_mode = 1
@@ -67,3 +69,6 @@ texture_normal = ExtResource("4_qe12f")
 ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("2_glbon")
+
+[connection signal="pressed" from="buttons/VBoxContainer/button_start" to="." method="_on_button_start_pressed"]
+[connection signal="pressed" from="buttons/VBoxContainer/button_quit" to="." method="_on_button_quit_pressed"]
