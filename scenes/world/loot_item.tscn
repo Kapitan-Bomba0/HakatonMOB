@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://bvf7bo4rdm42h"]
+
+[ext_resource type="Script" uid="uid://dr2rkoxir3yf2" path="res://scenes/world/loot_item.gd" id="1_xa6sw"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wpnn2"]
+
+[node name="loot_item" type="Area2D" unique_id=1365128006]
+script = ExtResource("1_xa6sw")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2010829063]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1543643645]
+shape = SubResource("RectangleShape2D_wpnn2")
