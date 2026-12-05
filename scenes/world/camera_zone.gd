@@ -3,6 +3,7 @@ extends Area2D
 
 # Wyznacz granice pokoju w pikselach (można też wyliczyć z CollisionShape2D)
 @export var is_static_room: bool = false
+@export var room_zoom: Vector2 = Vector2(0.85, 0.85)
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
@@ -24,6 +25,9 @@ func _on_body_entered(body: Node2D) -> void:
 		# żeby kamera od razu "wskoczyła" na środek pokoju
 		if is_static_room:
 			cam.position_smoothing_enabled = false
+			cam.zoom = room_zoom
 			cam.reset_smoothing()
 		else:
 			cam.position_smoothing_enabled = true
+			var tween := create_tween()
+			tween.tween_property(cam, "zoom", room_zoom, 0.35).set_trans(Tween.TRANS_SINE)
