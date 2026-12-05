@@ -3,9 +3,7 @@
 [ext_resource type="Script" uid="uid://ca8wn50ij8wa8" path="res://scenes/world/map.gd" id="1_fk7cy"]
 [ext_resource type="Texture2D" uid="uid://cpblat5cnq36q" path="res://assets/sprites/placeholder-thumbnail-document.png" id="2_8x8x7"]
 [ext_resource type="Script" uid="uid://bouaw2f0837ql" path="res://scenes/world/player.gd" id="2_e0an3"]
-[ext_resource type="Texture2D" uid="uid://c226yr4ko6sgb" path="res://assets/sprites/room1.png" id="3_1ogaw"]
 [ext_resource type="Texture2D" uid="uid://bks8wq7rkx2l" path="res://assets/sprites/podłoga.png" id="3_bj7kg"]
-[ext_resource type="Script" uid="uid://dcjx128mtcrle" path="res://scenes/world/loot_spawner.gd" id="3_bmcht"]
 [ext_resource type="Script" uid="uid://bp1isdcjhwhmo" path="res://scenes/world/camera_zone.gd" id="3_e0an3"]
 [ext_resource type="Texture2D" uid="uid://4cpw27377d2i" path="res://assets/sprites/pixil-frame-0.png" id="3_p5pve"]
 [ext_resource type="PackedScene" uid="uid://bvf7bo4rdm42h" path="res://scenes/world/loot_item.tscn" id="4_1ogaw"]
@@ -13,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://105rhdkejt6m" path="res://assets/sprites/Drzwi.png" id="5_6uj7w"]
 [ext_resource type="Texture2D" uid="uid://3dj7vbuuaf52" path="res://assets/sprites/drzwi teleport.png" id="6_l8svq"]
 [ext_resource type="PackedScene" uid="uid://brsewu10l0uhd" path="res://scenes/shop/shop_scene.tscn" id="6_o4nha"]
+[ext_resource type="Script" uid="uid://6krlyo0k1qu2" path="res://scenes/world/dungeon_generator.gd" id="7_1ogaw"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_thumb"]
 texture = ExtResource("2_8x8x7")
@@ -71,33 +70,37 @@ sources/3 = SubResource("TileSetAtlasSource_counter")
 sources/4 = SubResource("TileSetAtlasSource_d1")
 sources/5 = SubResource("TileSetAtlasSource_d2")
 
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_1ogaw"]
+load_path = "res://.godot/imported/room1.png-5c99aafab407f41b14d71d5142ee02b2.ctex"
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(56, 56)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_shop"]
-size = Vector2(752, 420)
+size = Vector2(768, 448)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dungeon"]
-size = Vector2(1408, 1536)
+size = Vector2(3136, 2112)
 
 [node name="map1" type="Node2D" unique_id=1864427883]
 script = ExtResource("1_fk7cy")
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1664823943]
-tile_map_data = PackedByteArray("AAD7//3/AgAAAAAAAAD7//7/AgAAAAAAAAD7////AgAAAAAAAAD7/wAAAgAAAAAAAAD7/wEAAgAAAAAAAAD7/wIAAgAAAAAAAAD8//3/AgAAAAAAAAD8//7/AQAAAAAAAAD8////AQAAAAAAAAD8/wAAAQAAAAAAAAD8/wEAAQAAAAAAAAD8/wIAAgAAAAAAAAD9//3/AgAAAAAAAAD9//7/AQAAAAAAAAD9////AQAAAAAAAAD9/wAAAQAAAAAAAAD9/wEAAQAAAAAAAAD9/wIAAgAAAAAAAAD+//3/AgAAAAAAAAD+//7/AQAAAAAAAAD+////AQAAAAAAAAD+/wAAAQAAAAAAAAD+/wEAAQAAAAAAAAD+/wIAAgAAAAAAAAD///3/AwAAAAAAAAD///7/AQAAAAAAAAD/////AQAAAAAAAAD//wAAAQAAAAAAAAD//wEAAQAAAAAAAAD//wIAAgAAAAAAAAAAAP3/AwAAAAAAAAAAAP7/AQAAAAAAAAAAAP//AQAAAAAAAAAAAAAAAQAAAAAAAAAAAAEAAQAAAAAAAAAAAAIAAgAAAAAAAAABAP3/AgAAAAAAAAABAP7/AQAAAAAAAAABAP//AQAAAAAAAAABAAAAAQAAAAAAAAABAAEAAQAAAAAAAAABAAIAAgAAAAAAAAACAP3/AgAAAAAAAAACAP7/AQAAAAAAAAACAP//AQAAAAAAAAACAAAAAQAAAAAAAAACAAEAAQAAAAAAAAACAAIAAgAAAAAAAAADAP3/AgAAAAAAAAADAP7/AQAAAAAAAAADAP//AQAAAAAAAAADAAAAAQAAAAAAAAADAAEAAQAAAAAAAAADAAIAAgAAAAAAAAAEAP3/AgAAAAAAAAAEAP7/AgAAAAAAAAAEAP//BAAAAAAAAAAEAAAABAAAAAAAAAAEAAEAAgAAAAAAAAAEAAIAAgAAAAAAAAAFAP3/AgAAAAAAAAAFAP7/AgAAAAAAAAAFAP//AgAAAAAAAAAFAAAAAgAAAAAAAAAFAAEAAgAAAAAAAAAFAAIAAgAAAAAAAAAGAP3/AgAAAAAAAAAGAP7/AgAAAAAAAAAGAP//BQAAAAAAAAAGAAAABQAAAAAAAAAGAAEAAgAAAAAAAAAGAAIAAgAAAAAAAAAHAP3/AgAAAAAAAAAHAP7/AgAAAAAAAAAHAP//AQAAAAAAAAAHAAAAAQAAAAAAAAAHAAEAAgAAAAAAAAAHAAIAAgAAAAAAAAAIAP3/AgAAAAAAAAAIAP7/AgAAAAAAAAAIAP//AQAAAAAAAAAIAAAAAQAAAAAAAAAIAAEAAgAAAAAAAAAIAAIAAgAAAAAAAAAJAP3/AgAAAAAAAAAJAP7/AgAAAAAAAAAJAP//AQAAAAAAAAAJAAAAAQAAAAAAAAAJAAEAAgAAAAAAAAAJAAIAAgAAAAAAAAAKAP3/AgAAAAAAAAAKAP7/AgAAAAAAAAAKAP//AQAAAAAAAAAKAAAAAQAAAAAAAAAKAAEAAgAAAAAAAAAKAAIAAgAAAAAAAAALAP3/AgAAAAAAAAALAP7/AgAAAAAAAAALAP//AQAAAAAAAAALAAAAAQAAAAAAAAALAAEAAgAAAAAAAAALAAIAAgAAAAAAAAAMAP//AQAAAAAAAAAMAAAAAQAAAAAAAAANAP//AQAAAAAAAAANAAAAAQAAAAAAAAAOAP//AQAAAAAAAAAOAAAAAQAAAAAAAAAPAP//AQAAAAAAAAAPAAAAAQAAAAAAAAAQAP//AQAAAAAAAAAQAAAAAQAAAAAAAAAPAAEAAQAAAAAAAAAPAAIAAQAAAAAAAAAPAAMAAQAAAAAAAAAQAAEAAQAAAAAAAAAQAAIAAQAAAAAAAAAQAAMAAQAAAAAAAAAPAPr/AQAAAAAAAAAPAPv/AQAAAAAAAAAPAPz/AQAAAAAAAAAPAP3/AQAAAAAAAAAPAP7/AQAAAAAAAAAQAPr/AQAAAAAAAAAQAPv/AQAAAAAAAAAQAPz/AQAAAAAAAAAQAP3/AQAAAAAAAAAQAP7/AQAAAAAAAAAPAPX/AQAAAAAAAAAPAPb/AQAAAAAAAAAPAPf/AQAAAAAAAAAPAPj/AQAAAAAAAAAPAPn/AQAAAAAAAAAQAPX/AQAAAAAAAAAQAPb/AQAAAAAAAAAQAPf/AQAAAAAAAAAQAPj/AQAAAAAAAAAQAPn/AQAAAAAAAAAPAAQAAQAAAAAAAAAPAAUAAQAAAAAAAAAPAAYAAQAAAAAAAAAPAAcAAQAAAAAAAAAPAAgAAQAAAAAAAAAQAAQAAQAAAAAAAAAQAAUAAQAAAAAAAAAQAAYAAQAAAAAAAAAQAAcAAQAAAAAAAAAQAAgAAQAAAAAAAAA=")
+tile_map_data = PackedByteArray("AAD7//3/AQAAAAAAAAD7//7/AQAAAAAAAAD7////AQAAAAAAAAD7/wAAAQAAAAAAAAD7/wEAAQAAAAAAAAD7/wIAAQAAAAAAAAD8//3/AQAAAAAAAAD8//7/AQAAAAAAAAD8////AQAAAAAAAAD8/wAAAQAAAAAAAAD8/wEAAQAAAAAAAAD8/wIAAQAAAAAAAAD9//3/AQAAAAAAAAD9//7/AQAAAAAAAAD9////AQAAAAAAAAD9/wAAAQAAAAAAAAD9/wEAAQAAAAAAAAD9/wIAAQAAAAAAAAD+//3/AQAAAAAAAAD+//7/AQAAAAAAAAD+////AQAAAAAAAAD+/wAAAQAAAAAAAAD+/wEAAQAAAAAAAAD+/wIAAQAAAAAAAAD///3/AwAAAAAAAAD///7/AQAAAAAAAAD/////AQAAAAAAAAD//wAAAQAAAAAAAAD//wEAAQAAAAAAAAD//wIAAQAAAAAAAAAAAP3/AwAAAAAAAAAAAP7/AQAAAAAAAAAAAP//AQAAAAAAAAAAAAAAAQAAAAAAAAAAAAEAAQAAAAAAAAAAAAIAAQAAAAAAAAABAP3/AQAAAAAAAAABAP7/AQAAAAAAAAABAP//AQAAAAAAAAABAAAAAQAAAAAAAAABAAEAAQAAAAAAAAABAAIAAQAAAAAAAAACAP3/AQAAAAAAAAACAP7/AQAAAAAAAAACAP//AQAAAAAAAAACAAAAAQAAAAAAAAACAAEAAQAAAAAAAAACAAIAAQAAAAAAAAADAP3/AQAAAAAAAAADAP7/AQAAAAAAAAADAP//AQAAAAAAAAADAAAAAQAAAAAAAAADAAEAAQAAAAAAAAADAAIAAQAAAAAAAAAEAP3/AQAAAAAAAAAEAP7/AQAAAAAAAAAEAAEAAQAAAAAAAAAEAAIAAQAAAAAAAAAFAP3/AgAAAAAAAAAFAP7/AgAAAAAAAAAFAP//AgAAAAAAAAAFAAAAAgAAAAAAAAAFAAEAAgAAAAAAAAAFAAIAAgAAAAAAAAD///z/AgAAAAAAAAAAAPz/AgAAAAAAAAD6//3/AgAAAAAAAAD6//7/AgAAAAAAAAD6////AgAAAAAAAAD6/wAAAgAAAAAAAAD6/wEAAgAAAAAAAAD6/wIAAgAAAAAAAAD7/wMAAgAAAAAAAAD8/wMAAgAAAAAAAAD9/wMAAgAAAAAAAAD+/wMAAgAAAAAAAAD//wMAAgAAAAAAAAAAAAMAAgAAAAAAAAABAAMAAgAAAAAAAAACAAMAAgAAAAAAAAADAAMAAgAAAAAAAAAEAAMAAgAAAAAAAAD7//z/AgAAAAAAAAD8//z/AgAAAAAAAAD9//z/AgAAAAAAAAD+//z/AgAAAAAAAAABAPz/AgAAAAAAAAACAPz/AgAAAAAAAAADAPz/AgAAAAAAAAAEAPz/AgAAAAAAAAAEAP//AQAAAAAAAAAEAAAAAQAAAAAAAAA=")
 tile_set = SubResource("TileSet_64x64")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2033026297]
-scale = Vector2(0.5811799, 0.57638884)
-texture = ExtResource("3_1ogaw")
-
-[node name="LootSpawner" type="Node2D" parent="." unique_id=410581629 node_paths=PackedStringArray("tile_map", "spawn_zone")]
-visible = false
-script = ExtResource("3_bmcht")
+[node name="DungeonGenerator" type="Node2D" parent="." unique_id=578266308 node_paths=PackedStringArray("tile_map", "player", "dungeon_zone")]
+script = ExtResource("7_1ogaw")
 tile_map = NodePath("../TileMapLayer")
-spawn_zone = NodePath("../camera_zones/dungeon")
 loot_scene = ExtResource("4_1ogaw")
-spawn_count = 35
+player = NodePath("../player")
+dungeon_zone = NodePath("../camera_zones/dungeon")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2033026297]
+visible = false
+position = Vector2(0.022444725, 34.250023)
+scale = Vector2(0.59684, 0.6215278)
+texture = SubResource("CompressedTexture2D_1ogaw")
 
 [node name="player" type="CharacterBody2D" parent="." unique_id=1996436821 node_paths=PackedStringArray("tile_map")]
 script = ExtResource("2_e0an3")
@@ -120,16 +123,17 @@ zoom = Vector2(0.85, 0.85)
 [node name="shop" type="Area2D" parent="camera_zones" unique_id=1405896902]
 script = ExtResource("3_e0an3")
 is_static_room = true
+room_zoom = Vector2(0.8, 0.8)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="camera_zones/shop" unique_id=1549335910]
 shape = SubResource("RectangleShape2D_shop")
 
 [node name="dungeon" type="Area2D" parent="camera_zones" unique_id=2031696994]
-position = Vector2(1080, 0)
 script = ExtResource("3_e0an3")
-room_zoom = Vector2(0.57, 0.57)
+room_zoom = Vector2(0.5, 0.5)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="camera_zones/dungeon" unique_id=2006668726]
+visible = false
 shape = SubResource("RectangleShape2D_dungeon")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=2050185123]
