@@ -17,6 +17,7 @@
 [ext_resource type="Texture2D" uid="uid://e6lh604kgvck" path="res://temporary_sprites_menu/quit_click.png" id="13_oiatc"]
 [ext_resource type="Texture2D" uid="uid://cv2p4441b0f0x" path="res://temporary_sprites_menu/quit_hover.png" id="14_mg3m2"]
 [ext_resource type="Texture2D" uid="uid://canhawvwuheal" path="res://temporary_sprites_menu/instructions_hover.png" id="14_ojb7r"]
+[ext_resource type="Texture2D" uid="uid://ie7tmofb0rnp" path="res://assets/splash/dungo_title.png" id="18_oiatc"]
 
 [node name="main_menu" type="Control" unique_id=722206569]
 layout_mode = 3
@@ -77,7 +78,7 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -150.0
-offset_top = -287.0
+offset_top = -242.0
 offset_right = 150.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -133,6 +134,23 @@ texture_hover = ExtResource("14_mg3m2")
 ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("2_glbon")
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=453769857]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -150.0
+offset_right = 173.0
+offset_bottom = 121.0
+grow_horizontal = 2
+
+[node name="TextureRect" type="TextureRect" parent="CenterContainer" unique_id=1950047238]
+custom_minimum_size = Vector2(300, 100)
+layout_mode = 2
+texture = ExtResource("18_oiatc")
+expand_mode = 1
+stretch_mode = 4
 
 [connection signal="pressed" from="buttons/VBoxContainer/button_start" to="." method="_on_button_start_pressed"]
 [connection signal="pressed" from="buttons/VBoxContainer/button_quit" to="." method="_on_button_quit_pressed"]
