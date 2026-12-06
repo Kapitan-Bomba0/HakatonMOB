@@ -12,6 +12,7 @@ var _step_seconds_accumulator: float = 0.0
 
 var _time_label: Label
 var _speed_buttons_box: HBoxContainer
+var _hud_canvas: CanvasLayer
 
 func _ready() -> void:
 	_setup_hud()
@@ -68,11 +69,13 @@ func _update_label() -> void:
 		var speed_suffix := " (%.0fx)" % time_scale if is_realtime and time_scale > 1.0 else ""
 		var sec_info := " (+%ds)" % int(_step_seconds_accumulator) if not is_realtime and _step_seconds_accumulator > 0 else ""
 		_time_label.text = "Dzień %d | %s%s%s" % [get_day(), get_formatted_time(), sec_info, speed_suffix]
-
+func set_hud_visible(is_visible: bool) -> void:
+	if _hud_canvas:
+		_hud_canvas.visible = is_visible
 func _setup_hud() -> void:
-	var canvas := CanvasLayer.new()
-	canvas.layer = 50
-	add_child(canvas)
+	_hud_canvas = CanvasLayer.new()
+	_hud_canvas.layer = 50
+	add_child(_hud_canvas)
 
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -82,7 +85,7 @@ func _setup_hud() -> void:
 	panel.offset_top = -8
 	panel.offset_right = 8
 	panel.offset_bottom = -8
-	canvas.add_child(panel)
+	_hud_canvas.add_child(panel)
 
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 8)

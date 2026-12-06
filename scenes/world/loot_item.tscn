@@ -18,7 +18,8 @@ texture = ExtResource("2_qa1yw")
 shape = SubResource("RectangleShape2D_wpnn2")
 
 [node name="ProgressBar" type="ProgressBar" parent="." unique_id=934812843]
-offset_left = -12.0
+z_index = 7
+offset_left = -15.0
 offset_top = -16.0
-offset_right = 12.0
-offset_bottom = 11.0
+offset_right = 18.0
+offset_bottom = 17.0

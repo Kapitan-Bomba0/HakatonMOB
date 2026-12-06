@@ -4,6 +4,7 @@ extends Control
 ## Ścieżka do pliku JSON z bazą przedmiotów (używana tylko do testów F6, gdy plecak w lochu jest pusty)
 @export_file("*.json") var items_json_path: String = "res://data/items_db.json"
 @export var npc_portraits: Array[Texture2D] = []
+@export var npc_portraits_exit: Array[Texture2D] = []
 @export var max_wait_seconds: int = 20
 
 const GREETINGS: Array[String] = [
@@ -42,8 +43,16 @@ const REFUSE_LINES: Array[String] = [
 	"Pff... Strata czasu."
 ]
 
+const SAME_ITEM_LINES: Array[String] = [
+	"Jak tak można to samo oferować?! Nie rób sobie ze mnie żartów.",
+	"Serio chcesz mi dać dokładnie to, co sam przyniosłem?",
+	"Po co mi mój własny towar? Zdejmij to z lady.",
+	"Próbujesz mnie oszukać? Mam już taki sam przedmiot!"
+]
+
 var current_too_low_line: String = ""
 var current_ready_line: String = ""
+var current_same_item_line: String = ""
 
 @onready var customer_portrait: TextureRect = $CustomerPortrait
 @onready var dialog_bubble: Control = $DialogBubble
@@ -73,6 +82,8 @@ var is_customer_present: bool = false
 var wait_accumulator: float = 0.0
 var seconds_waited: int = 0
 var trade_streak: int = 0
+var current_portrait_index: int = -1
+
 
 func _ready() -> void:
 	_sync_time_mode()
@@ -125,7 +136,12 @@ func _process(delta: float) -> void:
 			_spawn_next_customer()
 
 func _sync_time_mode() -> void:
-	TimeManager.set_realtime_mode(is_visible_in_tree())
+	var in_shop := is_visible_in_tree()
+	TimeManager.set_realtime_mode(in_shop)
+	if in_shop:
+		MusicManager.play_shop()
+	else:
+		MusicManager.play_dungeon()
 
 func _load_items_database() -> void:
 	all_database_items.clear()
@@ -166,6 +182,8 @@ func refresh_inventory_ui() -> void:
 		
 	var inv_mgr = get_node_or_null("/root/InventoryManager")
 	var inv = _get_inventory()
+	var marked_offered: Dictionary = {}
+	
 	for i in range(inv.size()):
 		var item: ItemData = inv[i]
 		if item == null:
@@ -179,14 +197,17 @@ func refresh_inventory_ui() -> void:
 		btn.mouse_filter = Control.MOUSE_FILTER_PASS
 		btn.tooltip_text = "%s (%s)\nWartość: %d\n%s\nLPM: Na ladę | PPM: Do magazynu" % [item.item_name, item.category, item.value, item.description]
 		
-		if item in offered_items:
+		# Blokujemy tylko tyle kopii, ile faktycznie leży na ladzie
+		var already_marked: int = marked_offered.get(item, 0)
+		if already_marked < offered_items.count(item):
+			marked_offered[item] = already_marked + 1
 			btn.disabled = true
 			btn.modulate = Color(1, 1, 1, 0.4)
 			
 		btn.pressed.connect(_on_slot_pressed.bind(item, btn))
 		btn.gui_input.connect(func(event: InputEvent):
 			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
-				if is_drawer_open and is_storage_open and inv_mgr and not (item in offered_items):
+				if is_drawer_open and is_storage_open and inv_mgr and not btn.disabled:
 					inv_mgr.move_to_storage(item)
 		)
 		grid_container.add_child(btn)
@@ -217,7 +238,7 @@ func refresh_storage_ui() -> void:
 		storage_grid.add_child(btn)
 		
 func _on_slot_pressed(item: ItemData, source_btn: TextureButton) -> void:
-	if item in offered_items:
+	if source_btn.disabled or offered_items.count(item) >= _get_inventory().count(item):
 		return
 		
 	offered_items.append(item)
@@ -270,12 +291,15 @@ func _restack_player_offers(newly_added: TextureButton = null) -> void:
 			settle_tween.tween_property(btn, "position", target_pos, 0.15)
 
 func _spawn_next_customer() -> void:
+	MusicManager.play_new_customer()
 	is_customer_present = true
 	seconds_waited = 0
 	wait_accumulator = 0.0
 	
 	if not npc_portraits.is_empty():
-		customer_portrait.texture = npc_portraits.pick_random()
+		current_portrait_index = randi() % npc_portraits.size()
+		customer_portrait.texture = npc_portraits[current_portrait_index]
+		customer_portrait.flip_h = false
 		
 	var next_customer: CustomerData = test_customer.duplicate() if test_customer else CustomerData.new()
 	setup_customer(next_customer)
@@ -327,6 +351,7 @@ func setup_customer(customer: CustomerData) -> void:
 		customer.dialogue_greeting = GREETINGS.pick_random()
 		current_too_low_line = TOO_LOW_LINES.pick_random()
 		current_ready_line = READY_TO_TRADE_LINES.pick_random()
+		current_same_item_line = SAME_ITEM_LINES.pick_random()
 		
 	# 2. Na czas wejścia chowamy dymek, ofertę na blacie i blokujemy przyciski
 	trade_button.disabled = true
@@ -337,11 +362,13 @@ func setup_customer(customer: CustomerData) -> void:
 	if value_label:
 		value_label.text = ""
 		
-	# 3. Animacja wejścia NPC-a zza lewego słupa na środek lady
+	# 3. Animacja wejścia NPC-a zza lewej krawędzi na środek lady
 	var target_pos: Vector2 = customer_home_pos
 	var base_y: float = target_pos.y
-	customer_portrait.position.x = -customer_portrait.size.x - 50.0
-	customer_portrait.position.y = base_y
+	var offscreen_x: float = -(customer_portrait.size.x * customer_portrait.scale.x) - 200.0
+	customer_portrait.visible = true
+	customer_portrait.flip_h = false
+	customer_portrait.position = Vector2(offscreen_x, base_y)
 	
 	var move_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	move_tween.tween_property(customer_portrait, "position:x", target_pos.x, 0.8)
@@ -372,12 +399,40 @@ func setup_customer(customer: CustomerData) -> void:
 		
 	_recalculate_trade()
 
+func _animate_customer_exit() -> void:
+	if not customer_portrait:
+		return
+		
+	# Podmiana grafiki na wersję idącą w drugą stronę (lub odbicie lustrzane jako zapas)
+	if current_portrait_index >= 0 and current_portrait_index < npc_portraits_exit.size() and npc_portraits_exit[current_portrait_index] != null:
+		customer_portrait.texture = npc_portraits_exit[current_portrait_index]
+		customer_portrait.flip_h = false
+	else:
+		customer_portrait.flip_h = true
+		
+	var base_y: float = customer_home_pos.y
+	var offscreen_x: float = -(customer_portrait.size.x * customer_portrait.scale.x) - 200.0
+	
+	var exit_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	exit_tween.tween_property(customer_portrait, "position:x", offscreen_x, 0.8)
+	
+	var step_tween = create_tween().set_loops(4)
+	step_tween.tween_property(customer_portrait, "position:y", base_y - 10.0, 0.1)
+	step_tween.tween_property(customer_portrait, "position:y", base_y, 0.1)
+	
+	await exit_tween.finished
+	customer_portrait.position.y = base_y
+	customer_portrait.visible = false
+
 func _recalculate_trade() -> void:
 	if not test_customer:
 		return
 		
 	var total = 0
+	var has_same_item := false
 	for item in offered_items:
+		if test_customer.offered_item and item.id == test_customer.offered_item.id:
+			has_same_item = true
 		var val = item.value
 		if item.category == test_customer.wanted_category:
 			val = int(val * 1.5)
@@ -385,11 +440,16 @@ func _recalculate_trade() -> void:
 		
 	if value_label:
 		value_label.text = "Oferta: %d / %d" % [total, test_customer.required_value]
-		if total >= test_customer.required_value:
+		if total >= test_customer.required_value and not has_same_item:
 			value_label.modulate = Color("#7ed957")
 		else:
 			value_label.modulate = Color("#e06c75")
 	
+	if has_same_item:
+		_set_dialog_with_offer(current_same_item_line, false)
+		trade_button.disabled = true
+		return
+		
 	if offered_items.is_empty():
 		_set_dialog_with_offer(test_customer.dialogue_greeting, false)
 	elif total < test_customer.required_value:
@@ -481,10 +541,7 @@ func _on_trade_button_pressed() -> void:
 	dialog_bubble.visible = false
 	if value_label:
 		value_label.text = ""
-	if customer_portrait:
-		var exit_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-		exit_tween.tween_property(customer_portrait, "position:x", -customer_portrait.size.x - 50.0, 0.6)
-		await exit_tween.finished
+	await _animate_customer_exit()
 		
 	is_customer_present = false
 	seconds_waited = 0
@@ -511,10 +568,7 @@ func _on_refuse_button_pressed() -> void:
 	
 	await get_tree().create_timer(0.8).timeout
 	dialog_bubble.visible = false
-	if customer_portrait:
-		var exit_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-		exit_tween.tween_property(customer_portrait, "position:x", -customer_portrait.size.x - 50.0, 0.6)
-		await exit_tween.finished
+	await _animate_customer_exit()
 		
 	is_customer_present = false
 	seconds_waited = 0

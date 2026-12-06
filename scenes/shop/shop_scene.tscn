@@ -9,6 +9,9 @@
 [ext_resource type="Texture2D" uid="uid://c3ix2rfh0m7fx" path="res://assets/sprites/shopper_4_evil.png" id="6_keevi"]
 [ext_resource type="Texture2D" uid="uid://chnhsv44n5od8" path="res://assets/sprites/shop_layout_new.png" id="6_rnx7f"]
 [ext_resource type="Texture2D" uid="uid://ci6b345cnlhn4" path="res://assets/sprites/dymek.png" id="7_qvuq5"]
+[ext_resource type="Texture2D" uid="uid://ytmieadnushy" path="res://assets/sprites/shopper_1_mirrored.png" id="7_w6dot"]
+[ext_resource type="Texture2D" uid="uid://5qvns7nak4tw" path="res://assets/sprites/shopper_2_mirrored.png" id="8_glew5"]
+[ext_resource type="Texture2D" uid="uid://dftl2o55aqvar" path="res://assets/sprites/shopper_3_evil_mirrored.png" id="9_bvx1m"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qvuq5"]
 content_margin_left = 12.0
@@ -80,6 +83,7 @@ theme = SubResource("Theme_rnx7f")
 script = ExtResource("1_ildct")
 test_customer = ExtResource("2_t5lqu")
 npc_portraits = Array[Texture2D]([ExtResource("3_t5lqu"), ExtResource("4_qvuq5"), ExtResource("5_8i8uj"), ExtResource("6_keevi")])
+npc_portraits_exit = Array[Texture2D]([ExtResource("7_w6dot"), ExtResource("8_glew5"), ExtResource("9_bvx1m"), ExtResource("6_keevi")])
 
 [node name="Background" type="TextureRect" parent="." unique_id=878386931]
 layout_mode = 0
@@ -277,9 +281,9 @@ offset_bottom = 56.031982
 
 [node name="ValueLabel" type="Label" parent="TradeZone" unique_id=1199735518]
 layout_mode = 0
-offset_left = 56.0
+offset_left = -336.0
 offset_top = 138.0
-offset_right = 196.0
+offset_right = 590.0
 offset_bottom = 178.0
 theme_override_font_sizes/font_size = 30
 text = "Oferta: 0 / 0"
