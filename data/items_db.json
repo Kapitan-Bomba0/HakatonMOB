@@ -42,7 +42,7 @@
 	  "category": "herb",
 	  "value": 20,
 	  "spawn_in_dungeon": true,
-	  "icon": "res://assets/sprites/pixil-frame-0.png",
+	  "icon": "res://assets/sprites/items/widmowy_porost.png",
 	  "description": "Zimny w dotyku, lekko fosforyzuje."
 	},
 	{
@@ -87,7 +87,7 @@
 	  "category": "monster_part",
 	  "value": 40,
 	  "spawn_in_dungeon": true,
-	  "icon": "res://assets/sprites/pixil-frame-0.png",
+	  "icon": "res://assets/sprites/items/kiel_pajaka.png",
 	  "description": "Wciąż sączy się z niego kropla paraliżującego jadu."
 	},
 	{
@@ -96,7 +96,7 @@
 	  "category": "monster_part",
 	  "value": 50,
 	  "spawn_in_dungeon": true,
-	  "icon": "res://assets/sprites/pixil-frame-0.png",
+	  "icon": "res://assets/sprites/items/pazur_gula.png",
 	  "description": "Zakrzywiony szpon wywołujący gorączkę."
 	},
 	{
@@ -105,7 +105,7 @@
 	  "category": "monster_part",
 	  "value": 75,
 	  "spawn_in_dungeon": false,
-	  "icon": "res://assets/sprites/pixil-frame-0.png",
+	  "icon": "res://assets/sprites/items/krew_trolla.png",
 	  "description": "Gęsta, ciemnozielona ciecz, która sama zasklepia rany."
 	},
 	{
@@ -114,7 +114,7 @@
 	  "category": "material",
 	  "value": 15,
 	  "spawn_in_dungeon": true,
-	  "icon": "res://assets/sprites/pixil-frame-0.png",
+	  "icon": "res://assets/sprites/items/pusta_fiolka.png",
 	  "description": "Grube szkło odporne na wrzące wywary."
 	},
 	{
@@ -123,7 +123,7 @@
 	  "category": "material",
 	  "value": 20,
 	  "spawn_in_dungeon": true,
-	  "icon": "res://assets/sprites/pixil-frame-0.png",
+	  "icon": "res://assets/sprites/items/zardzewialy_zlom.png",
 	  "description": "Resztki pancerza po poprzednich śmiałkach."
 	},
 	{
@@ -132,7 +132,7 @@
 	  "category": "material",
 	  "value": 45,
 	  "spawn_in_dungeon": false,
-	  "icon": "res://assets/sprites/pixil-frame-0.png",
+	  "icon": "res://assets/sprites/items/srebrny_pyl.png",
 	  "description": "Drobno starte srebro niezbędne przeciw upiorom."
 	},
 	{
@@ -141,7 +141,7 @@
 	  "category": "potion",
 	  "value": 40,
 	  "spawn_in_dungeon": false,
-	  "icon": "res://assets/sprites/pixil-frame-0.png",
+	  "icon": "res://assets/sprites/items/slabe_leczeniew.png",
 	  "description": "Zamyka powierzchowne rany. Podstawowy towar dla ludzi."
 	},
 	{
@@ -150,7 +150,7 @@
 	  "category": "potion",
 	  "value": 50,
 	  "spawn_in_dungeon": false,
-	  "icon": "res://assets/sprites/pixil-frame-0.png",
+	  "icon": "res://assets/sprites/items/odtrutka.png",
 	  "description": "Neutralizuje jad pająków i opary grzybów."
 	},
 	{
@@ -168,7 +168,7 @@
 	  "category": "artifact",
 	  "value": 100,
 	  "spawn_in_dungeon": true,
-	  "icon": "res://assets/sprites/pixil-frame-0.png",
+	  "icon": "res://assets/sprites/items/przeklety_amulet.png",
 	  "description": "Szept wydobywający się ze środka przyprawia o dreszcze."
 	},
 	{

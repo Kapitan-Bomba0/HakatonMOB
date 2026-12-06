@@ -78,35 +78,36 @@ func _setup_hud() -> void:
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	panel.grow_horizontal = Control.GROW_DIRECTION_END
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	panel.offset_left = 16
-	panel.offset_top = -16
-	panel.offset_right = 16
-	panel.offset_bottom = -16
+	panel.offset_left = 8
+	panel.offset_top = -8
+	panel.offset_right = 8
+	panel.offset_bottom = -8
 	canvas.add_child(panel)
 
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 12)
-	margin.add_theme_constant_override("margin_right", 12)
-	margin.add_theme_constant_override("margin_top", 6)
-	margin.add_theme_constant_override("margin_bottom", 6)
+	margin.add_theme_constant_override("margin_left", 8)
+	margin.add_theme_constant_override("margin_right", 8)
+	margin.add_theme_constant_override("margin_top", 3)
+	margin.add_theme_constant_override("margin_bottom", 3)
 	panel.add_child(margin)
 
 	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 8)
+	hbox.add_theme_constant_override("separation", 6)
 	margin.add_child(hbox)
 
 	_time_label = Label.new()
-	_time_label.add_theme_font_size_override("font_size", 18)
+	_time_label.add_theme_font_size_override("font_size", 14) # Rozmiar napisu "Dzień 1 | 00:02"
 	hbox.add_child(_time_label)
 
 	_speed_buttons_box = HBoxContainer.new()
-	_speed_buttons_box.add_theme_constant_override("separation", 4)
+	_speed_buttons_box.add_theme_constant_override("separation", 3)
 	_speed_buttons_box.visible = false
 	hbox.add_child(_speed_buttons_box)
 
 	for spd in [1.0, 2.0, 4.0]:
 		var btn := Button.new()
 		btn.text = "%dx" % int(spd)
+		btn.add_theme_font_size_override("font_size", 11) # Rozmiar czcionki na przyciskach
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.pressed.connect(func(): set_time_scale(spd))
 		_speed_buttons_box.add_child(btn)

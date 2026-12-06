@@ -56,10 +56,15 @@ var current_ready_line: String = ""
 @onready var refuse_button: Button = $RefuseButton
 @onready var value_label: Label = $TradeZone/ValueLabel
 @onready var exp_label: Label = $ExpLabel
+@onready var storage_drawer: Control = $StorageDrawer
+@onready var storage_grid: GridContainer = $StorageDrawer/StorageScroll/StorageGrid
 
 var is_drawer_open: bool = false
 var drawer_closed_x: float
 var drawer_open_x: float
+var is_storage_open: bool = false
+var storage_closed_x: float
+var storage_open_x: float
 var offered_items: Array[ItemData] = []
 var all_database_items: Array[ItemData] = []
 var text_tween: Tween
@@ -78,6 +83,9 @@ func _ready() -> void:
 	var local_screen_width: float = get_viewport_rect().size.x / scale.x
 	drawer_closed_x = local_screen_width - 95.0
 	inventory_drawer.position.x = drawer_closed_x
+	storage_open_x = storage_drawer.position.x
+	storage_closed_x = local_screen_width - 95.0
+	storage_drawer.position.x = storage_closed_x
 	
 	_load_items_database()
 	
@@ -88,13 +96,16 @@ func _ready() -> void:
 			_on_progression_changed(inv_mgr.player_level, inv_mgr.current_exp, inv_mgr.get_exp_for_next_level(), inv_mgr.current_floor)
 			if not inv_mgr.inventory_changed.is_connected(refresh_inventory_ui):
 				inv_mgr.inventory_changed.connect(refresh_inventory_ui)
+			if not inv_mgr.storage_changed.is_connected(refresh_storage_ui):
+				inv_mgr.storage_changed.connect(refresh_storage_ui)
+			
 			# Tylko do testów F6, gdy plecak jest pusty:
 			if inv_mgr.items.is_empty():
 				for item in all_database_items:
 					inv_mgr.add_item(item, 1)
 			
 	refresh_inventory_ui()
-	
+	refresh_storage_ui()
 	# Pierwszy klient wchodzi od razu po wejściu do sklepu
 	if test_customer:
 		_spawn_next_customer()
@@ -143,10 +154,17 @@ func _on_toggle_button_pressed() -> void:
 	var tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tween.tween_property(inventory_drawer, "position:x", target_x, 0.25)
 
+func _on_toggle_storage_button_pressed() -> void:
+	is_storage_open = !is_storage_open
+	var target_x = storage_open_x if is_storage_open else storage_closed_x
+	var tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(storage_drawer, "position:x", target_x, 0.25)
+
 func refresh_inventory_ui() -> void:
 	for child in grid_container.get_children():
 		child.queue_free()
 		
+	var inv_mgr = get_node_or_null("/root/InventoryManager")
 	var inv = _get_inventory()
 	for i in range(inv.size()):
 		var item: ItemData = inv[i]
@@ -159,15 +177,45 @@ func refresh_inventory_ui() -> void:
 		btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 		btn.custom_minimum_size = Vector2(52, 52)
 		btn.mouse_filter = Control.MOUSE_FILTER_PASS
-		btn.tooltip_text = "%s (%s)\nWartość: %d\n%s" % [item.item_name, item.category, item.value, item.description]
+		btn.tooltip_text = "%s (%s)\nWartość: %d\n%s\nLPM: Na ladę | PPM: Do magazynu" % [item.item_name, item.category, item.value, item.description]
 		
 		if item in offered_items:
 			btn.disabled = true
 			btn.modulate = Color(1, 1, 1, 0.4)
 			
 		btn.pressed.connect(_on_slot_pressed.bind(item, btn))
+		btn.gui_input.connect(func(event: InputEvent):
+			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+				if is_drawer_open and is_storage_open and inv_mgr and not (item in offered_items):
+					inv_mgr.move_to_storage(item)
+		)
 		grid_container.add_child(btn)
 
+func refresh_storage_ui() -> void:
+	if not storage_grid:
+		return
+	for child in storage_grid.get_children():
+		child.queue_free()
+		
+	var inv_mgr = get_node_or_null("/root/InventoryManager")
+	if not inv_mgr:
+		return
+		
+	for item in inv_mgr.storage_items:
+		var btn := TextureButton.new()
+		btn.texture_normal = item.icon
+		btn.ignore_texture_size = true
+		btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		btn.custom_minimum_size = Vector2(52, 52)
+		btn.mouse_filter = Control.MOUSE_FILTER_PASS
+		btn.tooltip_text = "%s (Wartość: %d)\nLPM: Zabierz do ekwipunku" % [item.item_name, item.value]
+		
+		btn.pressed.connect(func():
+			if is_drawer_open and is_storage_open:
+				inv_mgr.move_to_inventory(item)
+		)
+		storage_grid.add_child(btn)
+		
 func _on_slot_pressed(item: ItemData, source_btn: TextureButton) -> void:
 	if item in offered_items:
 		return

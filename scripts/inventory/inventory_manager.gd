@@ -3,7 +3,9 @@ extends Node
 signal inventory_changed
 signal progression_changed(level: int, exp: int, next_level_exp: int, current_floor: int)
 signal skills_changed
+signal storage_changed
 
+var storage_items: Array[ItemData] = []
 var items: Array[ItemData] = []
 
 var daily_floor_loot: Dictionary = {}
@@ -139,3 +141,23 @@ func remove_item(item: ItemData, amount: int = 1) -> bool:
 
 func remove_world_loot_at(grid_pos: Vector2i) -> void:
 	spawned_world_loot.erase(grid_pos)
+	
+func move_to_storage(item: ItemData) -> void:
+	if item == null:
+		return
+	var idx := items.find(item)
+	if idx != -1:
+		items.remove_at(idx)
+		storage_items.append(item)
+		inventory_changed.emit()
+		storage_changed.emit()
+
+func move_to_inventory(item: ItemData) -> void:
+	if item == null:
+		return
+	var idx := storage_items.find(item)
+	if idx != -1:
+		storage_items.remove_at(idx)
+		items.append(item)
+		inventory_changed.emit()
+		storage_changed.emit()
