@@ -1,3 +1,4 @@
+
 class_name DungeonGenerator
 extends Node
 
@@ -14,10 +15,12 @@ extends Node
 
 @export var base_loot_count: int = 38
 
+# Dotychczasowe źródła
 const SRC_FLOOR := 1
-const SRC_WALL := 2
+const SRC_WALL := 2       # Zwykła pełna ściana (gdy brak sąsiadującej podłogi)
 const SRC_DOOR_R_OUT := 5
 const SRC_DOOR_L_OUT := 5
+var _wall_src: Dictionary = {}
 
 var _grid: Dictionary = {}
 var _explored: Dictionary = {}
@@ -49,7 +52,20 @@ var _vision_value_label: Label
 var _last_player_cell: Vector2i = Vector2i(9999, 9999)
 var _last_generated_day: int = -1
 var _last_generated_floor: int = -1
-
+func _detect_wall_sources() -> void:
+	_wall_src.clear()
+	if not tile_map or not tile_map.tile_set:
+		return
+	var ts: TileSet = tile_map.tile_set
+	for i in range(ts.get_source_count()):
+		var src_id: int = ts.get_source_id(i)
+		var raw_src: TileSetSource = ts.get_source(src_id)
+		if raw_src is TileSetAtlasSource:
+			var atlas_src := raw_src as TileSetAtlasSource
+			if atlas_src.texture:
+				var fname: String = atlas_src.texture.resource_path.get_file().get_basename()
+				_wall_src[fname] = src_id
+	print("Wykryte kafelki w TileSet: ", _wall_src)
 func _ready() -> void:
 	if not tile_map:
 		tile_map = get_parent().get_node_or_null("TileMapLayer")
@@ -59,7 +75,7 @@ func _ready() -> void:
 		dungeon_zone = get_parent().get_node_or_null("camera_zones/dungeon")
 	if not loot_scene and ResourceLoader.exists("res://scenes/world/loot_item.tscn"):
 		loot_scene = load("res://scenes/world/loot_item.tscn")
-
+	_detect_wall_sources()
 	_init_fog_resources()
 	_setup_hud_and_overlays()
 	
@@ -205,9 +221,16 @@ func generate_for_current_state() -> void:
 	_grid[Vector2i(7, 0)] = SRC_DOOR_R_OUT
 	_grid[Vector2i(-8, 0)] = SRC_DOOR_L_OUT
 	
+	# 6. Wpisujemy siatkę do TileMapLayer z automatycznym doborem kafelków ścian
 	for cell: Vector2i in _grid:
-		if not _is_in_shop_safe_zone(cell):
-			tile_map.set_cell(cell, _grid[cell], Vector2i.ZERO)
+		if _is_in_shop_safe_zone(cell):
+			continue
+		var cell_type: int = _grid[cell]
+		if cell_type == SRC_WALL:
+			var wall_info := _pick_wall_source_and_alt(cell)
+			tile_map.set_cell(cell, wall_info.x, Vector2i.ZERO, wall_info.y)
+		else:
+			tile_map.set_cell(cell, cell_type, Vector2i.ZERO)
 			
 	_update_dungeon_camera_zone()
 	_populate_floor_loot(day, floor_num, rng)
@@ -682,3 +705,50 @@ func _redraw_maps() -> void:
 		_minimap_rect.texture = tex
 	if _full_map_rect:
 		_full_map_rect.texture = tex
+func _is_walkable_floor(cell: Vector2i) -> bool:
+	if _is_in_shop_safe_zone(cell):
+		return false
+	var t: int = _grid.get(cell, SRC_WALL)
+	return t == SRC_FLOOR or t == SRC_DOOR_R_OUT or t == SRC_DOOR_L_OUT
+
+# Zwraca Vector2i(source_id, alternative_tile_flags) dla danej kratki ściany
+func _pick_wall_source_and_alt(cell: Vector2i) -> Vector2i:
+	var n := _is_walkable_floor(cell + Vector2i(0, -1))
+	var s := _is_walkable_floor(cell + Vector2i(0, 1))
+	var w := _is_walkable_floor(cell + Vector2i(-1, 0))
+	var e := _is_walkable_floor(cell + Vector2i(1, 0))
+
+	var mask := (1 if n else 0) | (2 if s else 0) | (4 if w else 0) | (8 if e else 0)
+
+	const FLIP_H := TileSetAtlasSource.TRANSFORM_FLIP_H
+	const FLIP_V := TileSetAtlasSource.TRANSFORM_FLIP_V
+
+	var solid: int = _wall_src.get("wall", SRC_WALL)
+	var w_all: int = _wall_src.get("tile_all", solid)
+	var w_lr: int = _wall_src.get("tile_left_right", solid)
+	var w_ud: int = _wall_src.get("tile_up_down", solid)
+	var w_d: int = _wall_src.get("tile_wall_down", solid)
+	var w_dl: int = _wall_src.get("tile_wall_down_left", solid)
+	var w_dlr: int = _wall_src.get("tile_wall_down_left_right", solid)
+	var w_dlu: int = _wall_src.get("tile_wall_down_left_up", solid)
+	var w_dr: int = _wall_src.get("tile_wall_down_right", solid)
+
+	match mask:
+		0:  return Vector2i(solid, 0)
+		1:  return Vector2i(w_d, FLIP_V)
+		2:  return Vector2i(w_d, 0)
+		3:  return Vector2i(w_ud, 0)
+		4:  return Vector2i(w_dl, 0)
+		5:  return Vector2i(w_dl, FLIP_V)
+		6:  return Vector2i(w_dl, 0)
+		7:  return Vector2i(w_dlu, 0)
+		8:  return Vector2i(w_dr, 0)
+		9:  return Vector2i(w_dr, FLIP_V)
+		10: return Vector2i(w_dr, 0)
+		11: return Vector2i(w_dlu, FLIP_H)
+		12: return Vector2i(w_lr, 0)
+		13: return Vector2i(w_dlr, FLIP_V)
+		14: return Vector2i(w_dlr, 0)
+		15: return Vector2i(w_all, 0)
+
+	return Vector2i(solid, 0)
