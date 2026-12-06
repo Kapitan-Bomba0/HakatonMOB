@@ -173,6 +173,8 @@ func refresh_inventory_ui() -> void:
 		
 	var inv_mgr = get_node_or_null("/root/InventoryManager")
 	var inv = _get_inventory()
+	var marked_offered: Dictionary = {}
+	
 	for i in range(inv.size()):
 		var item: ItemData = inv[i]
 		if item == null:
@@ -186,14 +188,17 @@ func refresh_inventory_ui() -> void:
 		btn.mouse_filter = Control.MOUSE_FILTER_PASS
 		btn.tooltip_text = "%s (%s)\nWartość: %d\n%s\nLPM: Na ladę | PPM: Do magazynu" % [item.item_name, item.category, item.value, item.description]
 		
-		if item in offered_items:
+		# Blokujemy tylko tyle kopii, ile faktycznie leży na ladzie
+		var already_marked: int = marked_offered.get(item, 0)
+		if already_marked < offered_items.count(item):
+			marked_offered[item] = already_marked + 1
 			btn.disabled = true
 			btn.modulate = Color(1, 1, 1, 0.4)
 			
 		btn.pressed.connect(_on_slot_pressed.bind(item, btn))
 		btn.gui_input.connect(func(event: InputEvent):
 			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
-				if is_drawer_open and is_storage_open and inv_mgr and not (item in offered_items):
+				if is_drawer_open and is_storage_open and inv_mgr and not btn.disabled:
 					inv_mgr.move_to_storage(item)
 		)
 		grid_container.add_child(btn)
@@ -224,7 +229,7 @@ func refresh_storage_ui() -> void:
 		storage_grid.add_child(btn)
 		
 func _on_slot_pressed(item: ItemData, source_btn: TextureButton) -> void:
-	if item in offered_items:
+	if source_btn.disabled or offered_items.count(item) >= _get_inventory().count(item):
 		return
 		
 	offered_items.append(item)

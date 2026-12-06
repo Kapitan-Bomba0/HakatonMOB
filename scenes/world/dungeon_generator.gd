@@ -5,14 +5,13 @@ extends Node
 @export var loot_scene: PackedScene
 @export var player: Player
 @export var dungeon_zone: Area2D
-
 @export var map_min: Vector2i = Vector2i(-36, -24)
 @export var map_max: Vector2i = Vector2i(35, 23)
-
 @export var shop_safe_min: Vector2i = Vector2i(-6, -4)
 @export var shop_safe_max: Vector2i = Vector2i(5, 3)
-
 @export var base_loot_count: int = 38
+@export_file("*.tscn") var main_menu_scene: String = "res://main_menu.tscn"
+
 
 # Dotychczasowe źródła
 const SRC_FLOOR := 1
@@ -460,12 +459,12 @@ func _setup_hud_and_overlays() -> void:
 	top_left_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	top_left_panel.offset_left = 16
 	top_left_panel.offset_top = 16
-	top_left_panel.custom_minimum_size = Vector2(235, 0)
+	top_left_panel.custom_minimum_size = Vector2(220, 0)
 	top_left_panel.add_theme_stylebox_override("panel", _make_hud_panel_style())
 	canvas.add_child(top_left_panel)
 	
 	var tl_vbox := VBoxContainer.new()
-	tl_vbox.add_theme_constant_override("separation", 8)
+	tl_vbox.add_theme_constant_override("separation", 6)
 	top_left_panel.add_child(tl_vbox)
 	
 	# Wiersz 1: Poziom (lewo) + EXP (środek) + Piętro (prawo)
@@ -474,32 +473,32 @@ func _setup_hud_and_overlays() -> void:
 	tl_vbox.add_child(header_row)
 	
 	_hud_level_label = Label.new()
-	_hud_level_label.add_theme_font_size_override("font_size", 15)
-	_hud_level_label.add_theme_color_override("font_color", Color("#e6c27a"))
+	_hud_level_label.add_theme_font_size_override("font_size", 14)
+	_hud_level_label.add_theme_color_override("font_color", Color("#e8e8ec"))
 	header_row.add_child(_hud_level_label)
 	
 	_hud_exp_label = Label.new()
-	_hud_exp_label.add_theme_font_size_override("font_size", 12)
-	_hud_exp_label.add_theme_color_override("font_color", Color("#9e9a90"))
+	_hud_exp_label.add_theme_font_size_override("font_size", 11)
+	_hud_exp_label.add_theme_color_override("font_color", Color("#9a9aa2"))
 	_hud_exp_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_hud_exp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hud_exp_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	header_row.add_child(_hud_exp_label)
 	
 	_hud_floor_label = Label.new()
-	_hud_floor_label.add_theme_font_size_override("font_size", 14)
-	_hud_floor_label.add_theme_color_override("font_color", Color("#dcd7ce"))
+	_hud_floor_label.add_theme_font_size_override("font_size", 13)
+	_hud_floor_label.add_theme_color_override("font_color", Color("#c8c8d0"))
 	header_row.add_child(_hud_floor_label)
 	
-	# Wiersz 2: Pasek postępu EXP
+	# Wiersz 2: Pasek postępu EXP (czerwony akcent)
 	_hud_exp_bar = ProgressBar.new()
-	_hud_exp_bar.custom_minimum_size = Vector2(0, 7)
+	_hud_exp_bar.custom_minimum_size = Vector2(0, 6)
 	_hud_exp_bar.show_percentage = false
 	var bar_bg := StyleBoxFlat.new()
-	bar_bg.bg_color = Color("#1e1e26")
+	bar_bg.bg_color = Color(0.12, 0.12, 0.14, 0.75)
 	bar_bg.set_corner_radius_all(3)
 	var bar_fill := StyleBoxFlat.new()
-	bar_fill.bg_color = Color("#7ed957")
+	bar_fill.bg_color = Color("#c44545")
 	bar_fill.set_corner_radius_all(3)
 	_hud_exp_bar.add_theme_stylebox_override("background", bar_bg)
 	_hud_exp_bar.add_theme_stylebox_override("fill", bar_fill)
@@ -536,27 +535,38 @@ func _setup_hud_and_overlays() -> void:
 	_skills_toggle_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_skills_style_normal = _style_hud_button(_skills_toggle_btn)
 	_skills_style_highlight = _skills_style_normal.duplicate()
-	_skills_style_highlight.border_color = Color("#e6c27a")
-	_skills_style_highlight.bg_color = Color("#2b261d")
+	_skills_style_highlight.border_color = Color("#c44545")
+	_skills_style_highlight.bg_color = Color(0.24, 0.09, 0.09, 0.72)
 	_skills_toggle_btn.pressed.connect(func(): _toggle_skill_tree())
 	controls_bar.add_child(_skills_toggle_btn)
 	
-	# 2. PRAWY GÓRNY RÓG: Mała minimapa + podpowiedź [TAB]
-	var top_right_panel := PanelContainer.new()
-	top_right_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	top_right_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	top_right_panel.offset_left = -16
-	top_right_panel.offset_top = 16
-	top_right_panel.offset_right = -16
-	top_right_panel.offset_bottom = 16
-	top_right_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top_right_panel.add_theme_stylebox_override("panel", _make_hud_panel_style())
-	canvas.add_child(top_right_panel)
+	# 2. PRAWY GÓRNY RÓG: Przycisk Menu
+	var menu_btn := Button.new()
+	menu_btn.text = "Menu"
+	menu_btn.focus_mode = Control.FOCUS_NONE
+	menu_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	menu_btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	menu_btn.offset_right = -16
+	menu_btn.offset_top = 16
+	_style_hud_button(menu_btn)
+	menu_btn.pressed.connect(_go_to_main_menu)
+	canvas.add_child(menu_btn)
+	
+	# 3. PRAWY DOLNY RÓG: Mała minimapa + podpowiedź [TAB]
+	var minimap_panel := PanelContainer.new()
+	minimap_panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	minimap_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	minimap_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	minimap_panel.offset_right = -16
+	minimap_panel.offset_bottom = -16
+	minimap_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	minimap_panel.add_theme_stylebox_override("panel", _make_hud_panel_style())
+	canvas.add_child(minimap_panel)
 	
 	var tr_vbox := VBoxContainer.new()
 	tr_vbox.add_theme_constant_override("separation", 4)
 	tr_vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top_right_panel.add_child(tr_vbox)
+	minimap_panel.add_child(tr_vbox)
 	
 	_minimap_rect = TextureRect.new()
 	_minimap_rect.custom_minimum_size = Vector2(132, 88)
@@ -569,10 +579,10 @@ func _setup_hud_and_overlays() -> void:
 	map_hint.text = "Mapa [TAB]"
 	map_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	map_hint.add_theme_font_size_override("font_size", 11)
-	map_hint.add_theme_color_override("font_color", Color("#b8b2a6"))
+	map_hint.add_theme_color_override("font_color", Color("#a0a0a8"))
 	tr_vbox.add_child(map_hint)
 	
-	# 3. DUŻA MAPA POD KLAWISZEM TAB
+	# 4. DUŻA MAPA POD KLAWISZEM TAB
 	_full_map_overlay = ColorRect.new()
 	_full_map_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_full_map_overlay.color = Color(0.0, 0.0, 0.0, 0.72)
@@ -603,10 +613,10 @@ func _setup_hud_and_overlays() -> void:
 	_full_map_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	big_vbox.add_child(_full_map_rect)
 	
-	# 4. DRZEWKO UMIEJĘTNOŚCI (SLIDERY)
+	# 5. DRZEWKO UMIEJĘTNOŚCI (SLIDERY)
 	_setup_skill_tree_overlay(canvas)
 	
-	# 5. OSTRZEŻENIE O 22:00 (Dół-środek ekranu)
+	# 6. OSTRZEŻENIE O 22:00 (Dół-środek ekranu)
 	_warning_label = Label.new()
 	_warning_label.text = "UWAGA: Zbliża się północ! Wróć do sklepu!"
 	_warning_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -621,8 +631,9 @@ func _setup_hud_and_overlays() -> void:
 	_warning_label.visible = false
 	canvas.add_child(_warning_label)
 	
-	# 6. EKRAN GAME OVER
+	# 7. EKRAN GAME OVER
 	_setup_game_over_overlay(canvas)
+	
 
 func _setup_skill_tree_overlay(canvas: CanvasLayer) -> void:
 	_skill_tree_overlay = ColorRect.new()
@@ -746,6 +757,13 @@ func _setup_game_over_overlay(canvas: CanvasLayer) -> void:
 	_style_hud_button(restart_btn)
 	restart_btn.pressed.connect(_on_restart_pressed)
 	vbox.add_child(restart_btn)
+	
+	var go_menu_btn := Button.new()
+	go_menu_btn.text = "Wróć do Menu"
+	go_menu_btn.focus_mode = Control.FOCUS_NONE
+	_style_hud_button(go_menu_btn)
+	go_menu_btn.pressed.connect(_go_to_main_menu)
+	vbox.add_child(go_menu_btn)
 
 func _trigger_game_over() -> void:
 	_is_game_over = true
@@ -774,25 +792,31 @@ func _on_restart_pressed() -> void:
 	if TimeManager and TimeManager.has_method("reset_time"):
 		TimeManager.reset_time()
 	get_tree().reload_current_scene()
+	
+func _go_to_main_menu() -> void:
+	if main_menu_scene == "":
+		push_warning("DungeonGenerator: Nie ustawiono ścieżki Main Menu Scene w Inspektorze!")
+		return
+	if TimeManager and TimeManager.has_method("set_realtime_mode"):
+		TimeManager.set_realtime_mode(false)
+	get_tree().change_scene_to_file(main_menu_scene)
 
 func _make_hud_panel_style() -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.07, 0.07, 0.09, 0.90)
-	s.border_color = Color("#5c5243")
+	s.bg_color = Color(0.06, 0.06, 0.07, 0.62)
+	s.border_color = Color(0.45, 0.45, 0.48, 0.35)
 	s.set_border_width_all(1)
-	s.set_corner_radius_all(6)
-	s.shadow_color = Color(0, 0, 0, 0.55)
-	s.shadow_size = 6
-	s.content_margin_left = 12
-	s.content_margin_right = 12
-	s.content_margin_top = 10
-	s.content_margin_bottom = 10
+	s.set_corner_radius_all(5)
+	s.content_margin_left = 10
+	s.content_margin_right = 10
+	s.content_margin_top = 8
+	s.content_margin_bottom = 8
 	return s
 
 func _style_hud_button(btn: Button) -> StyleBoxFlat:
 	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color("#202028")
-	normal.border_color = Color("#464654")
+	normal.bg_color = Color(0.12, 0.12, 0.14, 0.68)
+	normal.border_color = Color(0.40, 0.40, 0.44, 0.45)
 	normal.set_border_width_all(1)
 	normal.set_corner_radius_all(4)
 	normal.content_margin_left = 8
@@ -801,23 +825,23 @@ func _style_hud_button(btn: Button) -> StyleBoxFlat:
 	normal.content_margin_bottom = 4
 	
 	var hover := normal.duplicate()
-	hover.bg_color = Color("#2d2d38")
-	hover.border_color = Color("#8a795d")
+	hover.bg_color = Color(0.20, 0.14, 0.14, 0.82)
+	hover.border_color = Color("#c44545")
 	
 	var pressed := normal.duplicate()
-	pressed.bg_color = Color("#16161c")
-	pressed.border_color = Color("#e6c27a")
+	pressed.bg_color = Color(0.10, 0.07, 0.07, 0.90)
+	pressed.border_color = Color("#e05a5a")
 	
 	var disabled := normal.duplicate()
-	disabled.bg_color = Color("#15151a")
-	disabled.border_color = Color("#2a2a32")
+	disabled.bg_color = Color(0.08, 0.08, 0.10, 0.45)
+	disabled.border_color = Color(0.25, 0.25, 0.28, 0.30)
 	
 	btn.add_theme_stylebox_override("normal", normal)
 	btn.add_theme_stylebox_override("hover", hover)
 	btn.add_theme_stylebox_override("pressed", pressed)
 	btn.add_theme_stylebox_override("disabled", disabled)
-	btn.add_theme_color_override("font_color", Color("#eae5dc"))
-	btn.add_theme_color_override("font_disabled_color", Color("#555562"))
+	btn.add_theme_color_override("font_color", Color("#e2e2e6"))
+	btn.add_theme_color_override("font_disabled_color", Color("#5c5c64"))
 	btn.add_theme_font_size_override("font_size", 13)
 	return normal
 
