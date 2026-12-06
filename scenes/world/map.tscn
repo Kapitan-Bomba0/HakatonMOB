@@ -150,14 +150,14 @@ dungeon_zone = NodePath("../camera_zones/dungeon")
 
 [node name="RoomBackground" type="Sprite2D" parent="." unique_id=2033026297]
 z_index = 1
-position = Vector2(0.5000191, 5.500019)
-scale = Vector2(0.6664062, 0.65416664)
+position = Vector2(1.4999537, 0.99997425)
+scale = Vector2(0.6648437, 0.69166666)
 texture = ExtResource("16_8o7rx")
 
 [node name="LeavesBackground2" type="Sprite2D" parent="." unique_id=1443360399]
 z_index = 5
-position = Vector2(-1.5258789e-05, 7.000007)
-scale = Vector2(0.6359375, 0.65277773)
+position = Vector2(0.49999213, 2.0000024)
+scale = Vector2(0.6429688, 0.7083334)
 texture = ExtResource("17_hkd4g")
 
 [node name="player" type="CharacterBody2D" parent="." unique_id=1996436821 node_paths=PackedStringArray("tile_map")]

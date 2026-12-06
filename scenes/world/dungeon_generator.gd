@@ -63,7 +63,7 @@ var _last_generated_day: int = -1
 var _last_generated_floor: int = -1
 
 # 0 = schowana (tylko napis), 1 = mała minimapa, 2 = duża mapa
-var _map_mode: int = 1
+var _map_mode: int = 0
 
 func _detect_wall_sources() -> void:
 	_wall_src.clear()
