@@ -1,10 +1,11 @@
 [gd_scene format=3 uid="uid://pfx13jgocb6u"]
 
 [ext_resource type="Texture2D" uid="uid://cpblat5cnq36q" path="res://assets/sprites/placeholder-thumbnail-document.png" id="1_0ugm7"]
-[ext_resource type="Texture2D" uid="uid://bks8wq7rkx2l" path="res://assets/sprites/podłoga.png" id="2_vqaso"]
+[ext_resource type="Texture2D" uid="uid://bks8wq7rkx2l" path="res://assets/sprites/oldfloor.png" id="2_vqaso"]
 [ext_resource type="Texture2D" uid="uid://dyj6b03oheutr" path="res://assets/sprites/wall.png" id="3_uuaxm"]
 [ext_resource type="Texture2D" uid="uid://105rhdkejt6m" path="res://assets/sprites/Drzwi.png" id="4_c3an2"]
 [ext_resource type="Texture2D" uid="uid://3dj7vbuuaf52" path="res://assets/sprites/drzwi teleport.png" id="5_wcgg5"]
+[ext_resource type="Texture2D" uid="uid://clcc2kot2jnq6" path="res://assets/sprites/podłoga.png" id="6_af5fv"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vqaso"]
 texture = ExtResource("1_0ugm7")
@@ -2097,10 +2098,26 @@ texture = ExtResource("1_0ugm7")
 2:19/0/custom_data_0 = true
 2:19/0/custom_data_1 = true
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_uuaxm"]
-texture = ExtResource("2_vqaso")
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_k52vh"]
+texture = ExtResource("6_af5fv")
+texture_region_size = Vector2i(64, 64)
 0:0/0 = 0
 0:0/0/custom_data_0 = true
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_c3an2"]
 texture = ExtResource("3_uuaxm")
@@ -2129,6 +2146,11 @@ texture = ExtResource("5_wcgg5")
 0:0/0/custom_data_0 = true
 0:0/0/custom_data_4 = Vector2i(17, 0)
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_uuaxm"]
+texture = ExtResource("2_vqaso")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+
 [sub_resource type="TileSet" id="TileSet_8dm62"]
 custom_data_layer_0/name = "walkable"
 custom_data_layer_0/type = 1
@@ -2141,11 +2163,12 @@ custom_data_layer_3/type = 1
 custom_data_layer_4/name = "teleport_to"
 custom_data_layer_4/type = 6
 sources/0 = SubResource("TileSetAtlasSource_vqaso")
-sources/1 = SubResource("TileSetAtlasSource_uuaxm")
 sources/2 = SubResource("TileSetAtlasSource_c3an2")
 sources/3 = SubResource("TileSetAtlasSource_vjcy3")
 sources/4 = SubResource("TileSetAtlasSource_af5fv")
 sources/5 = SubResource("TileSetAtlasSource_wcgg5")
+sources/7 = SubResource("TileSetAtlasSource_uuaxm")
+sources/1 = SubResource("TileSetAtlasSource_k52vh")
 
 [node name="TileMapLayer" type="TileMapLayer" unique_id=1664823943]
 tile_set = SubResource("TileSet_8dm62")

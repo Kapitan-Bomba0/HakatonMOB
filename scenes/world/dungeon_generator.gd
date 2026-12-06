@@ -6,23 +6,28 @@ extends Node
 @export var player: Player
 @export var dungeon_zone: Area2D
 
-# Cały świat: x od -24 do 23 (48 kafelków), y od -16 do 15 (32 kafelki)
-@export var map_min: Vector2i = Vector2i(-24, -16)
-@export var map_max: Vector2i = Vector2i(23, 15)
+# Powiększony świat: x od -36 do 35 (72 kafelki), y od -24 do 23 (48 kafelków)
+@export var map_min: Vector2i = Vector2i(-36, -24)
+@export var map_max: Vector2i = Vector2i(35, 23)
 
-# Strefa ochronna bazy sklepu — generator jej NIE DOTYKA
+# Strefa ochronna bazy sklepu — generator jej NIE DOTYKA i jest zawsze odkryta
 @export var shop_safe_min: Vector2i = Vector2i(-6, -4)
 @export var shop_safe_max: Vector2i = Vector2i(5, 3)
 
-@export var base_loot_count: int = 24
+@export var base_loot_count: int = 38
 
 # ID źródeł z TileSet_64x64 w map.tscn
 const SRC_FLOOR := 1
 const SRC_WALL := 2
-const SRC_DOOR_R_OUT := 5  # (6, 0) -> teleportuje do (4, 0) w sklepie
-const SRC_DOOR_L_OUT := 5  # (-7, 0) -> teleportuje do (-5, 0) w sklepie
+const SRC_DOOR_R_OUT := 5
+const SRC_DOOR_L_OUT := 5
 
 var _grid: Dictionary = {}
+var _explored: Dictionary = {} # Vector2i -> true (odkryte w tym dniu/piętrze)
+var _fog_sprites: Dictionary = {} # Vector2i -> Sprite2D (kafelki mgły w świecie)
+var _fog_container: Node2D
+var _fog_texture: ImageTexture
+
 var _minimap_rect: TextureRect
 var _hud_info_label: Label
 var _floor_prev_btn: Button
@@ -42,6 +47,7 @@ func _ready() -> void:
 	if not loot_scene and ResourceLoader.exists("res://scenes/world/loot_item.tscn"):
 		loot_scene = load("res://scenes/world/loot_item.tscn")
 
+	_init_fog_resources()
 	_setup_minimap_hud()
 	if TimeManager and TimeManager.has_signal("time_changed"):
 		TimeManager.time_changed.connect(_on_time_changed)
@@ -49,6 +55,17 @@ func _ready() -> void:
 		InventoryManager.progression_changed.connect(_on_progression_changed)
 		
 	generate_for_current_state()
+
+func _init_fog_resources() -> void:
+	_fog_container = Node2D.new()
+	_fog_container.name = "FogOfWarLayer"
+	_fog_container.z_index = 20 # Nad podłogą, ścianami i lootem, pod HUD-em
+	add_child(_fog_container)
+	
+	# Tekstura 64x64 px w kolorze głębokiej czerni
+	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0.03, 0.03, 0.05, 1.0))
+	_fog_texture = ImageTexture.create_from_image(img)
 
 func _is_in_shop_safe_zone(cell: Vector2i) -> bool:
 	return (
@@ -81,29 +98,28 @@ func generate_for_current_state() -> void:
 	
 	_grid.clear()
 	
-	# 1. Wypełniamy ścianami TYLKO kratki poza strefą sklepu (-6,-4)..(5,3)
+	# 1. Wypełniamy ścianami obszar poza strefą sklepu
 	for x in range(map_min.x, map_max.x + 1):
 		for y in range(map_min.y, map_max.y + 1):
 			var cell := Vector2i(x, y)
 			if not _is_in_shop_safe_zone(cell):
 				_grid[cell] = SRC_WALL
 				
-	# 2. Pokoje wejściowe po prawej (od x=7) i po lewej (do x=-8), odsunięte o 1 kratkę ściany od bazy
-	var right_entry := Rect2i(7, -2, 5, 5)
-	var left_entry := Rect2i(-12, -2, 5, 5)
+	# 2. Pokoje wejściowe po prawej (od x=7) i po lewej (do x=-8)
+	var right_entry := Rect2i(7, -2, 6, 5)
+	var left_entry := Rect2i(-13, -2, 6, 5)
 	var rooms: Array[Rect2i] = [right_entry, left_entry]
 	_carve_room(right_entry)
 	_carve_room(left_entry)
 	
-	# 3. Generujemy uporządkowane pokoje w sektorach (lewy, prawy, górny, dolny)
-	for i in range(26):
-		var w := rng.randi_range(4, 7)
-		var h := rng.randi_range(4, 6)
+	# 3. Więcej pokoi na powiększonej mapie
+	for i in range(44):
+		var w := rng.randi_range(4, 8)
+		var h := rng.randi_range(4, 7)
 		var rx := rng.randi_range(map_min.x + 2, map_max.x - w - 1)
 		var ry := rng.randi_range(map_min.y + 2, map_max.y - h - 1)
 		var candidate := Rect2i(rx, ry, w, h)
 		
-		# Sprawdzamy czy pokój (z marginesem 1 kratki ściany) nie wchodzi w strefę bazy
 		var padded := candidate.grow(1)
 		if padded.end.x >= shop_safe_min.x and padded.position.x <= shop_safe_max.x and padded.end.y >= shop_safe_min.y and padded.position.y <= shop_safe_max.y:
 			continue
@@ -117,36 +133,35 @@ func generate_for_current_state() -> void:
 			rooms.append(candidate)
 			_carve_room(candidate)
 			
-	# 4. Łączymy pokoje korytarzami z pełnym omijaniem bazy
+	# 4. Korytarze łączące pokoje oraz obwodowe połączenia lewo-prawo
 	for i in range(1, rooms.size()):
 		_carve_corridor_around_shop(rooms[i - 1].get_center(), rooms[i].get_center(), rng)
 		
-	# Gwarantowane połączenie lewej i prawej strony lochu górą i dołem (z dala od bazy)
-	var top_y := rng.randi_range(map_min.y + 2, shop_safe_min.y - 3)
-	var bot_y := rng.randi_range(shop_safe_max.y + 3, map_max.y - 2)
-	_carve_horizontal_tunnel(-10, 9, top_y)
-	_carve_horizontal_tunnel(-10, 9, bot_y)
-	_carve_vertical_tunnel(top_y, bot_y, -10)
-	_carve_vertical_tunnel(top_y, bot_y, 9)
+	var top_y := rng.randi_range(map_min.y + 3, shop_safe_min.y - 4)
+	var bot_y := rng.randi_range(shop_safe_max.y + 4, map_max.y - 3)
+	_carve_horizontal_tunnel(-14, 13, top_y)
+	_carve_horizontal_tunnel(-14, 13, bot_y)
+	_carve_vertical_tunnel(top_y, bot_y, -14)
+	_carve_vertical_tunnel(top_y, bot_y, 13)
 	
-	# 5. Stawiamy drzwi teleportujące po obu stronach bazy (w lochu)
-	# Prawe drzwi lochu: (7, 0) -> teleportuje do (4, 0) w bazie
+	# 5. Drzwi teleportujące w lochu
 	_grid[Vector2i(7, 0)] = SRC_DOOR_R_OUT
-	# Lewe drzwi lochu: (-8, 0) -> teleportuje do (-5, 0) w bazie
 	_grid[Vector2i(-8, 0)] = SRC_DOOR_L_OUT
 	
-	# 6. Wpisujemy do TileMapLayer wyłącznie kratki poza bazą
+	# 6. Wpisujemy siatkę do TileMapLayer
 	for cell: Vector2i in _grid:
 		if not _is_in_shop_safe_zone(cell):
 			tile_map.set_cell(cell, _grid[cell], Vector2i.ZERO)
 			
-	# 7. Ustawiamy rozmiar i pozycję CollisionShape2D strefy kamery dungeon
 	_update_dungeon_camera_zone()
-	
-	# 8. Loot i minimapa
 	_populate_floor_loot(day, floor_num, rng)
+	
+	# 7. Budujemy warstwę mgły wojny dla tego dnia/piętra
+	_rebuild_fog_of_war(day, floor_num)
 	_update_hud_labels()
 	_last_player_cell = Vector2i(9999, 9999)
+	if player:
+		_reveal_around_player(player.grid_pos)
 	_redraw_minimap()
 
 func _update_dungeon_camera_zone() -> void:
@@ -156,16 +171,65 @@ func _update_dungeon_camera_zone() -> void:
 	if not (col.shape is RectangleShape2D):
 		return
 		
-	# Szerokość i wysokość w pikselach (1 kafelek = 64x64 px)
-	var tiles_w := map_max.x - map_min.x + 1 # 23 - (-24) + 1 = 48 kafelków = 3072 px
-	var tiles_h := map_max.y - map_min.y + 1 # 15 - (-16) + 1 = 32 kafelki = 2048 px
+	var tiles_w := map_max.x - map_min.x + 1 # 72 kafelki = 4608 px
+	var tiles_h := map_max.y - map_min.y + 1 # 48 kafelków = 3072 px
 	col.shape.size = Vector2(tiles_w * 64, tiles_h * 64)
 	
-	# Środek prostokąta w pikselach:
-	# (map_min + map_max + Vector2i.ONE) * 0.5 * 64
 	var center_tile := Vector2(map_min.x + map_max.x + 1, map_min.y + map_max.y + 1) * 0.5
 	dungeon_zone.position = center_tile * 64.0
 	col.position = Vector2.ZERO
+
+# --- LOGIKA FOG OF WAR ---
+
+func _rebuild_fog_of_war(day: int, floor_num: int) -> void:
+	for child in _fog_container.get_children():
+		child.queue_free()
+	_fog_sprites.clear()
+	
+	if InventoryManager:
+		_explored = InventoryManager.get_explored_for_day_floor(day, floor_num)
+	else:
+		_explored = {}
+		
+	for x in range(map_min.x, map_max.x + 1):
+		for y in range(map_min.y, map_max.y + 1):
+			var cell := Vector2i(x, y)
+			if _is_in_shop_safe_zone(cell):
+				continue
+			var spr := Sprite2D.new()
+			spr.texture = _fog_texture
+			spr.position = tile_map.map_to_local(cell)
+			spr.modulate.a = 0.45 if _explored.has(cell) else 1.0
+			_fog_container.add_child(spr)
+			_fog_sprites[cell] = spr
+
+func _reveal_around_player(center: Vector2i) -> void:
+	var radius: int = InventoryManager.vision_radius if InventoryManager else 3
+	var r_sq := radius * radius
+	
+	# Najpierw przyciemniamy wcześniej odkryte kafelki do półmroku (pamięć mapy)
+	for cell: Vector2i in _explored:
+		if _fog_sprites.has(cell):
+			_fog_sprites[cell].modulate.a = 0.45
+			
+	# Odkrywamy okrąg o promieniu `vision_radius` wokół gracza
+	for dx in range(-radius, radius + 1):
+		for dy in range(-radius, radius + 1):
+			if dx * dx + dy * dy > r_sq:
+				continue
+			var cell := Vector2i(center.x + dx, center.y + dy)
+			if _is_in_shop_safe_zone(cell):
+				continue
+			if cell.x < map_min.x or cell.x > map_max.x or cell.y < map_min.y or cell.y > map_max.y:
+				continue
+			_explored[cell] = true
+			if _fog_sprites.has(cell):
+				_fog_sprites[cell].modulate.a = 0.0 # Pełna widoczność w zasięgu wzroku
+				
+	# Ukrywamy loot leżący w całkowicie nieodkrytej mgle
+	for child in get_children():
+		if child is LootItem:
+			child.visible = _explored.has(child.grid_pos) or _is_in_shop_safe_zone(child.grid_pos)
 
 func _carve_room(rect: Rect2i) -> void:
 	for x in range(rect.position.x, rect.end.x):
@@ -245,7 +309,7 @@ func _populate_floor_loot(day: int, floor_num: int, rng: RandomNumberGenerator) 
 			floor_cells[i] = floor_cells[j]
 			floor_cells[j] = tmp
 			
-		var count := mini(base_loot_count + (floor_num - 1) * 4, floor_cells.size())
+		var count := mini(base_loot_count + (floor_num - 1) * 6, floor_cells.size())
 		for i in range(count):
 			var cell := floor_cells[i]
 			var item: ItemData = pool[rng.randi_range(0, pool.size() - 1)]
@@ -262,6 +326,7 @@ func _populate_floor_loot(day: int, floor_num: int, rng: RandomNumberGenerator) 
 		loot_instance.grid_pos = cell
 		loot_instance.position = tile_map.map_to_local(cell)
 		loot_instance.z_index = 5
+		loot_instance.visible = _explored.has(cell)
 		add_child(loot_instance)
 
 func _get_loot_pool_for_floor(floor_num: int) -> Array[ItemData]:
@@ -276,6 +341,7 @@ func _get_loot_pool_for_floor(floor_num: int) -> Array[ItemData]:
 func _process(_delta: float) -> void:
 	if player and player.grid_pos != _last_player_cell:
 		_last_player_cell = player.grid_pos
+		_reveal_around_player(player.grid_pos)
 		_redraw_minimap()
 
 func _setup_minimap_hud() -> void:
@@ -362,19 +428,23 @@ func _redraw_minimap() -> void:
 	for x in range(w):
 		for y in range(h):
 			var cell := Vector2i(map_min.x + x, map_min.y + y)
-			var col := Color(0.12, 0.12, 0.15, 0.9)
+			var col := Color(0.03, 0.03, 0.05, 1.0) # Nieodkryta mgła na minimapie
 			if _is_in_shop_safe_zone(cell):
 				col = Color(0.85, 0.65, 0.25, 1.0)
-			else:
+			elif _explored.has(cell):
 				var src: int = _grid.get(cell, SRC_WALL)
 				if src == SRC_FLOOR:
 					col = Color(0.45, 0.48, 0.55, 1.0)
 				elif src == SRC_DOOR_R_OUT or src == SRC_DOOR_L_OUT:
 					col = Color(0.25, 0.85, 0.95, 1.0)
+				else:
+					col = Color(0.16, 0.16, 0.20, 1.0) # Odkryta ściana
 			img.set_pixel(x, y, col)
 			
 	if InventoryManager:
 		for loot_cell: Vector2i in InventoryManager.spawned_world_loot:
+			if not _explored.has(loot_cell):
+				continue
 			var lx := loot_cell.x - map_min.x
 			var ly := loot_cell.y - map_min.y
 			if lx >= 0 and lx < w and ly >= 0 and ly < h:
