@@ -187,7 +187,7 @@ func _on_time_changed(_formatted: String, total_minutes: int) -> void:
 	# Ostrzeżenie od 22:00 (1320 minuta dnia)
 	var minutes_in_day: int = total_minutes % 1440
 	if _warning_label:
-		_warning_label.visible = in_dungeon and minutes_in_day >= 22 * 60
+		_warning_label.visible = in_dungeon and minutes_in_day >= 20 * 60
 
 func _on_progression_changed(_lvl: int, _exp: int, _next_exp: int, flr: int) -> void:
 	_update_hud_labels()
