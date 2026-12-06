@@ -2,26 +2,83 @@ extends Node
 
 signal inventory_changed
 signal progression_changed(level: int, exp: int, next_level_exp: int, current_floor: int)
+signal skills_changed
 
-# Tablica przechowująca zebrane obiekty ItemData (zgodna z shop_scene.gd Oli)
 var items: Array[ItemData] = []
 
-# Zapamiętany stan lootu w lochu dla klucza "dzień_piętro":
-# { "1_1": { Vector2i(kratka) : ItemData } }
 var daily_floor_loot: Dictionary = {}
 var daily_generated_flags: Dictionary = {}
-
-# Zachowane dla pełnej kompatybilności wstecznej
 var spawned_world_loot: Dictionary = {}
 var is_dungeon_loot_generated: bool = false
-
-# Ostatnia pozycja gracza przed wejściem do sklepu Oli
 var last_player_grid_pos: Vector2i = Vector2i.ZERO
 
 # --- SYSTEM POZIOMÓW I PIĘTER ---
 var player_level: int = 1
 var current_exp: int = 0
 var current_floor: int = 1
+
+# --- DRZEWKO UMIEJĘTNOŚCI (SLIDERY) ---
+var skill_points: int = 1 # 1 punkt na start + 1 za każdy kolejny poziom
+
+# Prędkość: poziom 0..6 (0 = 10 min za ruch, każdy poziom skraca czas, min 1 min)
+const MAX_SPEED_LEVEL: int = 6
+var speed_level: int = 0
+var base_step_minutes: int = 10
+
+func get_step_time_minutes() -> int:
+	return maxi(1, int(round(base_step_minutes - speed_level * 1.5)))
+
+# Zasięg wzroku (Fog of War): start = 1 kratka, max = 6 kratek
+const MIN_VISION_RADIUS: int = 1
+const MAX_VISION_RADIUS: int = 6
+var vision_radius: int = 1
+
+var daily_explored_cells: Dictionary = {}
+
+
+
+func get_player_move_duration() -> float:
+	# Wizualna szybkość przesuwania postaci na kafelku (od 0.16s do 0.08s)
+	return clampf(0.16 - speed_level * 0.013, 0.08, 0.16)
+
+func set_speed_level(target_level: int) -> bool:
+	target_level = clampi(target_level, 0, MAX_SPEED_LEVEL)
+	var diff := target_level - speed_level
+	if diff == 0:
+		return false
+	if diff > 0:
+		if skill_points < diff:
+			return false
+		skill_points -= diff
+		speed_level = target_level
+	else:
+		# Pozwala też cofnąć suwak i odzyskać punkty w drzewku
+		skill_points += abs(diff)
+		speed_level = target_level
+	skills_changed.emit()
+	return true
+
+func set_vision_radius(target_radius: int) -> bool:
+	target_radius = clampi(target_radius, MIN_VISION_RADIUS, MAX_VISION_RADIUS)
+	var diff := target_radius - vision_radius
+	if diff == 0:
+		return false
+	if diff > 0:
+		if skill_points < diff:
+			return false
+		skill_points -= diff
+		vision_radius = target_radius
+	else:
+		skill_points += abs(diff)
+		vision_radius = target_radius
+	skills_changed.emit()
+	return true
+
+func get_explored_for_day_floor(day: int, floor_num: int) -> Dictionary:
+	var key := get_floor_key(day, floor_num)
+	if not daily_explored_cells.has(key):
+		daily_explored_cells[key] = {}
+	return daily_explored_cells[key]
 
 func get_exp_for_next_level() -> int:
 	return player_level * 100
@@ -34,11 +91,12 @@ func add_exp(amount: int) -> void:
 	while current_exp >= get_exp_for_next_level():
 		current_exp -= get_exp_for_next_level()
 		player_level += 1
+		skill_points += 1
 		leveled_up = true
 		
 	if leveled_up:
-		# Automatycznie awansujemy na nowe piętro odpowiadające poziomowi
 		current_floor = player_level
+		skills_changed.emit()
 		
 	progression_changed.emit(player_level, current_exp, get_exp_for_next_level(), current_floor)
 

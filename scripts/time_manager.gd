@@ -2,12 +2,13 @@ extends Node
 
 signal time_changed(formatted_time: String, total_minutes: int)
 
-# Start np. o 08:00 (8 * 60 = 480 minut)
-var total_minutes: int = 8 * 60
+# Start o 00:00
+var total_minutes: int = 0
 
 var is_realtime: bool = false
 var time_scale: float = 1.0
 var _second_accumulator: float = 0.0
+var _step_seconds_accumulator: float = 0.0
 
 var _time_label: Label
 var _speed_buttons_box: HBoxContainer
@@ -21,7 +22,7 @@ func _process(delta: float) -> void:
 		return
 		
 	_second_accumulator += delta * time_scale
-	# 1 sekunda (przy 1x) = 1 minuta w grze
+	# W sklepie: 1 sekunda (przy 1x) = 1 minuta w grze
 	while _second_accumulator >= 1.0:
 		_second_accumulator -= 1.0
 		advance_minutes(1)
@@ -37,6 +38,15 @@ func set_realtime_mode(enabled: bool) -> void:
 
 func set_time_scale(new_scale: float) -> void:
 	time_scale = new_scale
+	_update_label()
+
+# Dodaje czas w sekundach za wykonany krok w lochu (np. 10s na start)
+# Każde 60 sekund przelicza się na +1 minutę zegara
+func advance_step_seconds(seconds: float) -> void:
+	_step_seconds_accumulator += seconds
+	while _step_seconds_accumulator >= 60.0:
+		_step_seconds_accumulator -= 60.0
+		advance_minutes(1)
 	_update_label()
 
 func advance_minutes(amount: int = 1) -> void:
@@ -56,7 +66,8 @@ func get_day() -> int:
 func _update_label() -> void:
 	if _time_label:
 		var speed_suffix := " (%.0fx)" % time_scale if is_realtime and time_scale > 1.0 else ""
-		_time_label.text = "Dzień %d | %s%s" % [get_day(), get_formatted_time(), speed_suffix]
+		var sec_info := " (+%ds)" % int(_step_seconds_accumulator) if not is_realtime and _step_seconds_accumulator > 0 else ""
+		_time_label.text = "Dzień %d | %s%s%s" % [get_day(), get_formatted_time(), sec_info, speed_suffix]
 
 func _setup_hud() -> void:
 	var canvas := CanvasLayer.new()
@@ -64,7 +75,6 @@ func _setup_hud() -> void:
 	add_child(canvas)
 
 	var panel := PanelContainer.new()
-	# Kotwica w lewym dolnym rogu ekranu
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	panel.grow_horizontal = Control.GROW_DIRECTION_END
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
