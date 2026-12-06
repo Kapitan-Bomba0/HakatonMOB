@@ -278,6 +278,7 @@ func _spawn_next_customer() -> void:
 	is_customer_present = true
 	seconds_waited = 0
 	wait_accumulator = 0.0
+	MusicManager.play_new_customer()
 	
 	if not npc_portraits.is_empty():
 		customer_portrait.texture = npc_portraits.pick_random()

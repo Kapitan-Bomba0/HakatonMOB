@@ -123,6 +123,7 @@ func mark_day_floor_generated(day: int, floor_num: int) -> void:
 	daily_generated_flags[get_floor_key(day, floor_num)] = true
 
 func add_item(item: ItemData, amount: int = 1) -> void:
+	MusicManager.play_pickup_item()
 	if item == null:
 		return
 	for i in range(amount):
