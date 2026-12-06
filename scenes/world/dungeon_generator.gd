@@ -62,6 +62,9 @@ var _last_player_cell: Vector2i = Vector2i(9999, 9999)
 var _last_generated_day: int = -1
 var _last_generated_floor: int = -1
 
+# 0 = schowana (tylko napis), 1 = mała minimapa, 2 = duża mapa
+var _map_mode: int = 1
+
 func _detect_wall_sources() -> void:
 	_wall_src.clear()
 	if not tile_map or not tile_map.tile_set:
@@ -117,11 +120,20 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 
 func _toggle_full_map(force_state = null) -> void:
-	if not _full_map_overlay:
-		return
-	var next_vis: bool = not _full_map_overlay.visible if force_state == null else bool(force_state)
-	_full_map_overlay.visible = next_vis
-	if next_vis and _skill_tree_overlay:
+	if force_state == false:
+		_set_map_mode(0)
+	elif force_state == true:
+		_set_map_mode(2)
+	else:
+		_set_map_mode((_map_mode + 1) % 3)
+
+func _set_map_mode(mode: int) -> void:
+	_map_mode = mode
+	if _minimap_rect:
+		_minimap_rect.visible = (_map_mode == 1)
+	if _full_map_overlay:
+		_full_map_overlay.visible = (_map_mode == 2)
+	if _map_mode == 2 and _skill_tree_overlay:
 		_skill_tree_overlay.visible = false
 	_sync_player_input_lock()
 
@@ -552,7 +564,7 @@ func _setup_hud_and_overlays() -> void:
 	menu_btn.pressed.connect(_go_to_main_menu)
 	canvas.add_child(menu_btn)
 	
-	# 3. PRAWY DOLNY RÓG: Mała minimapa + podpowiedź [TAB]
+	# 3. PRAWY DOLNY RÓG: Minimapa zwijana do samego napisu Mapa [TAB] (tylko klawisz TAB)
 	var minimap_panel := PanelContainer.new()
 	minimap_panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	minimap_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -573,6 +585,7 @@ func _setup_hud_and_overlays() -> void:
 	_minimap_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_minimap_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_minimap_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_minimap_rect.visible = (_map_mode == 1)
 	tr_vbox.add_child(_minimap_rect)
 	
 	var map_hint := Label.new()
@@ -580,6 +593,7 @@ func _setup_hud_and_overlays() -> void:
 	map_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	map_hint.add_theme_font_size_override("font_size", 11)
 	map_hint.add_theme_color_override("font_color", Color("#a0a0a8"))
+	map_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tr_vbox.add_child(map_hint)
 	
 	# 4. DUŻA MAPA POD KLAWISZEM TAB
