@@ -1,6 +1,13 @@
 class_name Player
 extends GridEntity
 
+@export var tex_down: Texture2D
+@export var tex_up: Texture2D
+@export var tex_left: Texture2D
+@export var tex_right: Texture2D
+
+@onready var sprite: Sprite2D = $Sprite2D
+
 const SHOP_SCENE_PATH := "res://scenes/shop/shop_scene.tscn"
 
 var is_hidden: bool = false
@@ -34,7 +41,9 @@ func _physics_process(_delta: float) -> void:
 	elif Input.is_action_pressed("move_right"):
 		input_dir.x = 1
 		
+	
 	if input_dir != Vector2i.ZERO:
+		_update_direction_sprite(input_dir)
 		try_move(input_dir)
 
 func on_step_finished() -> void:
@@ -100,3 +109,13 @@ func _update_camera_zone(instant: bool = false) -> void:
 		shop_zone.apply_to_player(self, instant)
 	elif dungeon_zone:
 		dungeon_zone.apply_to_player(self, instant)
+		
+func _update_direction_sprite(dir: Vector2i) -> void:
+	if dir == Vector2i.UP and tex_up:
+		sprite.texture = tex_up
+	elif dir == Vector2i.DOWN and tex_down:
+		sprite.texture = tex_down
+	elif dir == Vector2i.LEFT and tex_left:
+		sprite.texture = tex_left
+	elif dir == Vector2i.RIGHT and tex_right:
+		sprite.texture = tex_right

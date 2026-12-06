@@ -5,7 +5,6 @@
 [ext_resource type="Texture2D" uid="uid://bsgo13tjm8afs" path="res://assets/sprites/tile_left_right.png" id="3_6j5tl"]
 [ext_resource type="Texture2D" uid="uid://clcc2kot2jnq6" path="res://assets/sprites/podłoga.png" id="3_bj7kg"]
 [ext_resource type="Script" uid="uid://bp1isdcjhwhmo" path="res://scenes/world/camera_zone.gd" id="3_e0an3"]
-[ext_resource type="Texture2D" uid="uid://4cpw27377d2i" path="res://assets/sprites/pixil-frame-0.png" id="3_p5pve"]
 [ext_resource type="Texture2D" uid="uid://dmm8rwl7yunk6" path="res://assets/sprites/tile_wall_down_left.png" id="4_0rc1y"]
 [ext_resource type="PackedScene" uid="uid://bvf7bo4rdm42h" path="res://scenes/world/loot_item.tscn" id="4_1ogaw"]
 [ext_resource type="Texture2D" uid="uid://dyj6b03oheutr" path="res://assets/sprites/wall.png" id="4_qwhuu"]
@@ -19,6 +18,10 @@
 [ext_resource type="Texture2D" uid="uid://bsqbcq4xkgia" path="res://assets/sprites/tile_wall_down_left_up.png" id="11_8o7rx"]
 [ext_resource type="Texture2D" uid="uid://bpa1wco4mqy8p" path="res://assets/sprites/tile_wall_down_left_right.png" id="12_hkd4g"]
 [ext_resource type="Texture2D" uid="uid://bgnmdm2gkgoek" path="res://assets/sprites/tile_up_down.png" id="13_hjj48"]
+[ext_resource type="Texture2D" uid="uid://br8gu1muoh486" path="res://assets/sprites/mc_down.png" id="17_1tgw4"]
+[ext_resource type="Texture2D" uid="uid://ba0bnail1o335" path="res://assets/sprites/mc_up.png" id="18_8o7rx"]
+[ext_resource type="Texture2D" uid="uid://cwd8aumc40b65" path="res://assets/sprites/mc_left.png" id="19_hkd4g"]
+[ext_resource type="Texture2D" uid="uid://b02mrgsblehlp" path="res://assets/sprites/mc_right.png" id="20_hjj48"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bj7kg"]
 texture = ExtResource("3_bj7kg")
@@ -152,13 +155,18 @@ scale = Vector2(0.59684, 0.6215278)
 texture = SubResource("CompressedTexture2D_1ogaw")
 
 [node name="player" type="CharacterBody2D" parent="." unique_id=1996436821 node_paths=PackedStringArray("tile_map")]
+z_index = 4
 script = ExtResource("2_e0an3")
+tex_down = ExtResource("17_1tgw4")
+tex_up = ExtResource("18_8o7rx")
+tex_left = ExtResource("19_hkd4g")
+tex_right = ExtResource("20_hjj48")
 tile_size = 64
 tile_map = NodePath("../TileMapLayer")
 
 [node name="Sprite2D" type="Sprite2D" parent="player" unique_id=1265797468]
-scale = Vector2(4, 4)
-texture = ExtResource("3_p5pve")
+z_index = 3
+texture = ExtResource("17_1tgw4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="player" unique_id=1878968180]
 shape = SubResource("RectangleShape2D_player")
