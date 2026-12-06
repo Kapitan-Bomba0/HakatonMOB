@@ -282,6 +282,7 @@ func _restack_player_offers(newly_added: TextureButton = null) -> void:
 			settle_tween.tween_property(btn, "position", target_pos, 0.15)
 
 func _spawn_next_customer() -> void:
+	MusicManager.play_new_customer()
 	is_customer_present = true
 	seconds_waited = 0
 	wait_accumulator = 0.0

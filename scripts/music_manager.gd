@@ -2,7 +2,6 @@ extends Node
 
 const SHOP_MUSIC = preload("res://assets/audio/skpeik_pentla.wav")
 const DUNGEON_MUSIC = preload("res://assets/audio/zewnątrz lochu pentla.wav")
-
 const SFX_NEW_CUSTOMER = preload("res://assets/audio/ktos przyszedl.wav")
 const SFX_PICKUP_ITEM = preload("res://assets/audio/jakies takie pim jak podnosisz item.wav")
 
