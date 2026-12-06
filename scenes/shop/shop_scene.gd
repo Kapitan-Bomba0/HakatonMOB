@@ -111,9 +111,9 @@ func _ready() -> void:
 				inv_mgr.storage_changed.connect(refresh_storage_ui)
 			
 			# Tylko do testów F6, gdy plecak jest pusty:
-			#if inv_mgr.items.is_empty():
-				#for item in all_database_items:
-					#inv_mgr.add_item(item, 1)
+			if inv_mgr.items.is_empty():
+				for item in all_database_items:
+					inv_mgr.add_item(item, 1)
 			
 	refresh_inventory_ui()
 	refresh_storage_ui()
