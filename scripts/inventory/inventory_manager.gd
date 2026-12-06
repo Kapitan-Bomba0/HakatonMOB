@@ -162,3 +162,22 @@ func move_to_inventory(item: ItemData) -> void:
 		items.append(item)
 		inventory_changed.emit()
 		storage_changed.emit()
+		
+func reset_all() -> void:
+	items.clear()
+	storage_items.clear()
+	daily_floor_loot.clear()
+	daily_generated_flags.clear()
+	spawned_world_loot.clear()
+	daily_explored_cells.clear()
+	last_player_grid_pos = Vector2i.ZERO
+	player_level = 1
+	current_exp = 0
+	current_floor = 1
+	skill_points = 1
+	speed_level = 0
+	vision_radius = MIN_VISION_RADIUS
+	inventory_changed.emit()
+	storage_changed.emit()
+	skills_changed.emit()
+	progression_changed.emit(player_level, current_exp, get_exp_for_next_level(), current_floor)

@@ -18,7 +18,9 @@
 [ext_resource type="Texture2D" uid="uid://bsqbcq4xkgia" path="res://assets/sprites/tile_wall_down_left_up.png" id="11_8o7rx"]
 [ext_resource type="Texture2D" uid="uid://bpa1wco4mqy8p" path="res://assets/sprites/tile_wall_down_left_right.png" id="12_hkd4g"]
 [ext_resource type="Texture2D" uid="uid://bgnmdm2gkgoek" path="res://assets/sprites/tile_up_down.png" id="13_hjj48"]
+[ext_resource type="Texture2D" uid="uid://b5ek3sydnykd3" path="res://assets/sprites/the_room.png" id="16_8o7rx"]
 [ext_resource type="Texture2D" uid="uid://br8gu1muoh486" path="res://assets/sprites/mc_down.png" id="17_1tgw4"]
+[ext_resource type="Texture2D" uid="uid://ddqxki3py5srl" path="res://assets/sprites/shop_room_top.png" id="17_hkd4g"]
 [ext_resource type="Texture2D" uid="uid://ba0bnail1o335" path="res://assets/sprites/mc_up.png" id="18_8o7rx"]
 [ext_resource type="Texture2D" uid="uid://cwd8aumc40b65" path="res://assets/sprites/mc_left.png" id="19_hkd4g"]
 [ext_resource type="Texture2D" uid="uid://b02mrgsblehlp" path="res://assets/sprites/mc_right.png" id="20_hjj48"]
@@ -122,14 +124,11 @@ sources/13 = SubResource("TileSetAtlasSource_yv4u6")
 sources/11 = SubResource("TileSetAtlasSource_ox163")
 sources/12 = SubResource("TileSetAtlasSource_0esyx")
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_1ogaw"]
-load_path = "res://.godot/imported/room1.png-5c99aafab407f41b14d71d5142ee02b2.ctex"
-
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(56, 56)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_shop"]
-size = Vector2(768, 448)
+size = Vector2(764, 445)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dungeon"]
 size = Vector2(3136, 2112)
@@ -142,17 +141,24 @@ tile_map_data = PackedByteArray("AAD7//3/AQAAAAAAAAD7//7/AQAAAAAAAAD7////AQAAAAA
 tile_set = SubResource("TileSet_64x64")
 
 [node name="DungeonGenerator" type="Node2D" parent="." unique_id=578266308 node_paths=PackedStringArray("tile_map", "player", "dungeon_zone")]
+z_index = 3
 script = ExtResource("7_1ogaw")
 tile_map = NodePath("../TileMapLayer")
 loot_scene = ExtResource("4_1ogaw")
 player = NodePath("../player")
 dungeon_zone = NodePath("../camera_zones/dungeon")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2033026297]
-visible = false
-position = Vector2(0.022444725, 34.250023)
-scale = Vector2(0.59684, 0.6215278)
-texture = SubResource("CompressedTexture2D_1ogaw")
+[node name="RoomBackground" type="Sprite2D" parent="." unique_id=2033026297]
+z_index = 1
+position = Vector2(0.5000191, 5.500019)
+scale = Vector2(0.6664062, 0.65416664)
+texture = ExtResource("16_8o7rx")
+
+[node name="LeavesBackground2" type="Sprite2D" parent="." unique_id=1443360399]
+z_index = 5
+position = Vector2(-1.5258789e-05, 7.000007)
+scale = Vector2(0.6359375, 0.65277773)
+texture = ExtResource("17_hkd4g")
 
 [node name="player" type="CharacterBody2D" parent="." unique_id=1996436821 node_paths=PackedStringArray("tile_map")]
 z_index = 4
@@ -165,7 +171,7 @@ tile_size = 64
 tile_map = NodePath("../TileMapLayer")
 
 [node name="Sprite2D" type="Sprite2D" parent="player" unique_id=1265797468]
-z_index = 3
+z_index = 4
 texture = ExtResource("17_1tgw4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="player" unique_id=1878968180]
@@ -183,6 +189,7 @@ is_static_room = true
 room_zoom = Vector2(0.8, 0.8)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="camera_zones/shop" unique_id=1549335910]
+position = Vector2(2, -1.5)
 shape = SubResource("RectangleShape2D_shop")
 
 [node name="dungeon" type="Area2D" parent="camera_zones" unique_id=2031696994]

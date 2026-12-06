@@ -4,6 +4,7 @@ extends Control
 ## Ścieżka do pliku JSON z bazą przedmiotów (używana tylko do testów F6, gdy plecak w lochu jest pusty)
 @export_file("*.json") var items_json_path: String = "res://data/items_db.json"
 @export var npc_portraits: Array[Texture2D] = []
+@export var npc_portraits_exit: Array[Texture2D] = []
 @export var max_wait_seconds: int = 20
 
 const GREETINGS: Array[String] = [
@@ -73,6 +74,7 @@ var is_customer_present: bool = false
 var wait_accumulator: float = 0.0
 var seconds_waited: int = 0
 var trade_streak: int = 0
+var current_portrait_index: int = -1
 
 func _ready() -> void:
 	_sync_time_mode()
@@ -100,9 +102,9 @@ func _ready() -> void:
 				inv_mgr.storage_changed.connect(refresh_storage_ui)
 			
 			# Tylko do testów F6, gdy plecak jest pusty:
-			if inv_mgr.items.is_empty():
-				for item in all_database_items:
-					inv_mgr.add_item(item, 1)
+			#if inv_mgr.items.is_empty():
+				#for item in all_database_items:
+					#inv_mgr.add_item(item, 1)
 			
 	refresh_inventory_ui()
 	refresh_storage_ui()
@@ -278,10 +280,11 @@ func _spawn_next_customer() -> void:
 	is_customer_present = true
 	seconds_waited = 0
 	wait_accumulator = 0.0
-	MusicManager.play_new_customer()
 	
 	if not npc_portraits.is_empty():
-		customer_portrait.texture = npc_portraits.pick_random()
+		current_portrait_index = randi() % npc_portraits.size()
+		customer_portrait.texture = npc_portraits[current_portrait_index]
+		customer_portrait.flip_h = false
 		
 	var next_customer: CustomerData = test_customer.duplicate() if test_customer else CustomerData.new()
 	setup_customer(next_customer)
@@ -343,11 +346,13 @@ func setup_customer(customer: CustomerData) -> void:
 	if value_label:
 		value_label.text = ""
 		
-	# 3. Animacja wejścia NPC-a zza lewego słupa na środek lady
+	# 3. Animacja wejścia NPC-a zza lewej krawędzi na środek lady
 	var target_pos: Vector2 = customer_home_pos
 	var base_y: float = target_pos.y
-	customer_portrait.position.x = -customer_portrait.size.x - 50.0
-	customer_portrait.position.y = base_y
+	var offscreen_x: float = -(customer_portrait.size.x * customer_portrait.scale.x) - 200.0
+	customer_portrait.visible = true
+	customer_portrait.flip_h = false
+	customer_portrait.position = Vector2(offscreen_x, base_y)
 	
 	var move_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	move_tween.tween_property(customer_portrait, "position:x", target_pos.x, 0.8)
@@ -377,6 +382,31 @@ func setup_customer(customer: CustomerData) -> void:
 		item_tween.tween_property(customer_offer_icon, "scale", Vector2(1.0, 1.0), 0.25)
 		
 	_recalculate_trade()
+
+func _animate_customer_exit() -> void:
+	if not customer_portrait:
+		return
+		
+	# Podmiana grafiki na wersję idącą w drugą stronę (lub odbicie lustrzane jako zapas)
+	if current_portrait_index >= 0 and current_portrait_index < npc_portraits_exit.size() and npc_portraits_exit[current_portrait_index] != null:
+		customer_portrait.texture = npc_portraits_exit[current_portrait_index]
+		customer_portrait.flip_h = false
+	else:
+		customer_portrait.flip_h = true
+		
+	var base_y: float = customer_home_pos.y
+	var offscreen_x: float = -(customer_portrait.size.x * customer_portrait.scale.x) - 200.0
+	
+	var exit_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	exit_tween.tween_property(customer_portrait, "position:x", offscreen_x, 0.8)
+	
+	var step_tween = create_tween().set_loops(4)
+	step_tween.tween_property(customer_portrait, "position:y", base_y - 10.0, 0.1)
+	step_tween.tween_property(customer_portrait, "position:y", base_y, 0.1)
+	
+	await exit_tween.finished
+	customer_portrait.position.y = base_y
+	customer_portrait.visible = false
 
 func _recalculate_trade() -> void:
 	if not test_customer:
@@ -487,10 +517,7 @@ func _on_trade_button_pressed() -> void:
 	dialog_bubble.visible = false
 	if value_label:
 		value_label.text = ""
-	if customer_portrait:
-		var exit_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-		exit_tween.tween_property(customer_portrait, "position:x", -customer_portrait.size.x - 50.0, 0.6)
-		await exit_tween.finished
+	await _animate_customer_exit()
 		
 	is_customer_present = false
 	seconds_waited = 0
@@ -517,10 +544,7 @@ func _on_refuse_button_pressed() -> void:
 	
 	await get_tree().create_timer(0.8).timeout
 	dialog_bubble.visible = false
-	if customer_portrait:
-		var exit_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-		exit_tween.tween_property(customer_portrait, "position:x", -customer_portrait.size.x - 50.0, 0.6)
-		await exit_tween.finished
+	await _animate_customer_exit()
 		
 	is_customer_present = false
 	seconds_waited = 0
