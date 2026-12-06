@@ -22,6 +22,7 @@ boot_splash/minimum_display_time=6000
 InventoryManager="*uid://fn08gdmc3213"
 TimeManager="*uid://bv2ulbnr4qdyb"
 ItemDatabase="*uid://bc5ttibv7rmce"
+MusicManager="*uid://el0yqilv7p4t"
 
 [display]
 

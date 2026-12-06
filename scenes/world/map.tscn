@@ -198,3 +198,6 @@ shape = SubResource("RectangleShape2D_dungeon")
 
 [node name="ShopScene" parent="CanvasLayer" unique_id=286326247 instance=ExtResource("6_o4nha")]
 visible = false
+
+[connection signal="area_entered" from="camera_zones/shop" to="." method="_on_shop_area_entered"]
+[connection signal="area_entered" from="camera_zones/dungeon" to="." method="_on_dungeon_area_entered"]

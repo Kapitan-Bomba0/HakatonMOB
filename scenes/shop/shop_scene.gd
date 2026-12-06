@@ -125,7 +125,12 @@ func _process(delta: float) -> void:
 			_spawn_next_customer()
 
 func _sync_time_mode() -> void:
-	TimeManager.set_realtime_mode(is_visible_in_tree())
+	var in_shop := is_visible_in_tree()
+	TimeManager.set_realtime_mode(in_shop)
+	if in_shop:
+		MusicManager.play_shop()
+	else:
+		MusicManager.play_dungeon()
 
 func _load_items_database() -> void:
 	all_database_items.clear()
