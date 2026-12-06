@@ -43,8 +43,16 @@ const REFUSE_LINES: Array[String] = [
 	"Pff... Strata czasu."
 ]
 
+const SAME_ITEM_LINES: Array[String] = [
+	"Jak tak można to samo oferować?! Nie rób sobie ze mnie żartów.",
+	"Serio chcesz mi dać dokładnie to, co sam przyniosłem?",
+	"Po co mi mój własny towar? Zdejmij to z lady.",
+	"Próbujesz mnie oszukać? Mam już taki sam przedmiot!"
+]
+
 var current_too_low_line: String = ""
 var current_ready_line: String = ""
+var current_same_item_line: String = ""
 
 @onready var customer_portrait: TextureRect = $CustomerPortrait
 @onready var dialog_bubble: Control = $DialogBubble
@@ -75,6 +83,7 @@ var wait_accumulator: float = 0.0
 var seconds_waited: int = 0
 var trade_streak: int = 0
 var current_portrait_index: int = -1
+
 
 func _ready() -> void:
 	_sync_time_mode()
@@ -342,6 +351,7 @@ func setup_customer(customer: CustomerData) -> void:
 		customer.dialogue_greeting = GREETINGS.pick_random()
 		current_too_low_line = TOO_LOW_LINES.pick_random()
 		current_ready_line = READY_TO_TRADE_LINES.pick_random()
+		current_same_item_line = SAME_ITEM_LINES.pick_random()
 		
 	# 2. Na czas wejścia chowamy dymek, ofertę na blacie i blokujemy przyciski
 	trade_button.disabled = true
@@ -419,7 +429,10 @@ func _recalculate_trade() -> void:
 		return
 		
 	var total = 0
+	var has_same_item := false
 	for item in offered_items:
+		if test_customer.offered_item and item.id == test_customer.offered_item.id:
+			has_same_item = true
 		var val = item.value
 		if item.category == test_customer.wanted_category:
 			val = int(val * 1.5)
@@ -427,11 +440,16 @@ func _recalculate_trade() -> void:
 		
 	if value_label:
 		value_label.text = "Oferta: %d / %d" % [total, test_customer.required_value]
-		if total >= test_customer.required_value:
+		if total >= test_customer.required_value and not has_same_item:
 			value_label.modulate = Color("#7ed957")
 		else:
 			value_label.modulate = Color("#e06c75")
 	
+	if has_same_item:
+		_set_dialog_with_offer(current_same_item_line, false)
+		trade_button.disabled = true
+		return
+		
 	if offered_items.is_empty():
 		_set_dialog_with_offer(test_customer.dialogue_greeting, false)
 	elif total < test_customer.required_value:
