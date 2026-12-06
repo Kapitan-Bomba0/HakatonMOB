@@ -6,6 +6,44 @@ extends Control
 @export var npc_portraits: Array[Texture2D] = []
 @export var max_wait_seconds: int = 20
 
+const GREETINGS: Array[String] = [
+	"Witaj, handlarzu. Mam coś, co może cię zainteresować:",
+	"Ciemność sprzyja interesom. Spójrz, co przyniosłem:",
+	"Szukasz rzadkiego towaru? Mam dziś na wymianę:",
+	"Nie marnujmy czasu. Interesuje cię ten przedmiot?",
+	"Znalazłem to głęboko pod ziemią. Chcesz się wymienić?"
+]
+
+const TOO_LOW_LINES: Array[String] = [
+	"Za mało... Dołóż coś jeszcze.",
+	"Chyba żartujesz. To nie pokryje wartości.",
+	"Dorzuć jeszcze trochę, a może się dogadamy.",
+	"To za skromna oferta jak na taki towar."
+]
+
+const READY_TO_TRADE_LINES: Array[String] = [
+	"To wystarczy. Dobijmy targu!",
+	"Uczciwa wymiana. Biorę to.",
+	"Zgoda. Możemy się wymienić.",
+	"Taka cena mi odpowiada. Interes stoi."
+]
+
+const TRADE_SUCCESS_LINES: Array[String] = [
+	"Dobry interes! Dzięki.",
+	"Z przyjemnością tu wrócę.",
+	"Niech ci dobrze służy, handlarzu.",
+	"Uczciwy handel w tych czasach to rzadkość."
+]
+
+const REFUSE_LINES: Array[String] = [
+	"Nie to nie. Tylko marnujesz mój czas...",
+	"Szkoda. Znajdę innego kupca.",
+	"Jak chcesz. Może następnym razem.",
+	"Pff... Strata czasu."
+]
+
+var current_too_low_line: String = ""
+var current_ready_line: String = ""
 
 @onready var customer_portrait: TextureRect = $CustomerPortrait
 @onready var dialog_bubble: Control = $DialogBubble
@@ -23,7 +61,7 @@ var drawer_closed_x: float
 var drawer_open_x: float
 var offered_items: Array[ItemData] = []
 var all_database_items: Array[ItemData] = []
-
+var text_tween: Tween
 var customer_home_pos: Vector2
 var is_customer_present: bool = false
 var wait_accumulator: float = 0.0
@@ -189,6 +227,36 @@ func _spawn_next_customer() -> void:
 	var next_customer: CustomerData = test_customer.duplicate() if test_customer else CustomerData.new()
 	setup_customer(next_customer)
 
+func _set_dialog_with_offer(speech: String, animate: bool = false) -> void:
+	var final_text := speech
+	
+	if test_customer and test_customer.offered_item:
+		var item := test_customer.offered_item
+		var icon_bbcode := ""
+		if item.icon and item.icon.resource_path != "":
+			icon_bbcode = "[img=32x32]%s[/img] " % item.icon.resource_path
+			
+		final_text += "\n%s[color=#d8b467][b]%s[/b][/color]  [color=#9e9589](Wartość: %d)[/color]" % [
+			icon_bbcode,
+			item.item_name,
+			item.value
+		]
+		if item.description != "":
+			final_text += "\n[font_size=16][color=#b8b0a4][i]%s[/i][/color][/font_size]" % item.description
+			
+	dialog_text.text = final_text
+	
+	if animate:
+		dialog_text.visible_ratio = 0.0
+		if text_tween and text_tween.is_valid():
+			text_tween.kill()
+		text_tween = create_tween()
+		text_tween.tween_property(dialog_text, "visible_ratio", 1.0, 0.45)
+	else:
+		if text_tween and text_tween.is_valid():
+			text_tween.kill()
+		dialog_text.visible_ratio = 1.0
+
 func setup_customer(customer: CustomerData) -> void:
 	test_customer = customer
 	offered_items.clear()
@@ -203,7 +271,9 @@ func setup_customer(customer: CustomerData) -> void:
 		var random_item: ItemData = pool.pick_random()
 		customer.offered_item = random_item
 		customer.required_value = random_item.value
-		customer.dialogue_greeting = "Witaj! Mam na wymianę: %s. Co zaproponujesz?" % random_item.item_name
+		customer.dialogue_greeting = GREETINGS.pick_random()
+		current_too_low_line = TOO_LOW_LINES.pick_random()
+		current_ready_line = READY_TO_TRADE_LINES.pick_random()
 		
 	# 2. Na czas wejścia chowamy dymek, ofertę na blacie i blokujemy przyciski
 	trade_button.disabled = true
@@ -232,7 +302,7 @@ func setup_customer(customer: CustomerData) -> void:
 	
 	# 4. Po zatrzymaniu się NPC wita gracza i kładzie wylosowany przedmiot na ladzie
 	dialog_bubble.visible = true
-	dialog_text.text = customer.dialogue_greeting
+	_set_dialog_with_offer(customer.dialogue_greeting, true)
 	refuse_button.disabled = false
 	
 	if customer.offered_item and customer.offered_item.icon:
@@ -268,11 +338,11 @@ func _recalculate_trade() -> void:
 			value_label.modulate = Color("#e06c75")
 	
 	if offered_items.is_empty():
-		dialog_text.text = test_customer.dialogue_greeting
+		_set_dialog_with_offer(test_customer.dialogue_greeting, false)
 	elif total < test_customer.required_value:
-		dialog_text.text = "Za mało... Dołóż coś jeszcze."
+		_set_dialog_with_offer(current_too_low_line, false)
 	else:
-		dialog_text.text = "To wystarczy. Dobijmy targu!"
+		_set_dialog_with_offer(current_ready_line, false)
 		
 	trade_button.disabled = total < test_customer.required_value
 
@@ -294,7 +364,7 @@ func _on_trade_button_pressed() -> void:
 	if value_label:
 		value_label.text = ""
 		
-	dialog_text.text = "Dobry interes! Dzięki."
+	dialog_text.text = TRADE_SUCCESS_LINES.pick_random()
 	trade_button.disabled = true
 	refuse_button.disabled = true
 	refresh_inventory_ui()
@@ -325,7 +395,7 @@ func _on_refuse_button_pressed() -> void:
 	if value_label:
 		value_label.text = ""
 		
-	dialog_text.text = "Nie to nie. Tylko marnujesz mój czas..."
+	dialog_text.text = REFUSE_LINES.pick_random()
 	refresh_inventory_ui()
 	
 	await get_tree().create_timer(0.8).timeout
