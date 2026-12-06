@@ -41,7 +41,18 @@ func add_exp(amount: int) -> void:
 		current_floor = player_level
 		
 	progression_changed.emit(player_level, current_exp, get_exp_for_next_level(), current_floor)
+# --- FOG OF WAR I WZROK ---
+var vision_radius: int = 3 # Możesz potem ulepszać w sklepie, np. vision_radius += 1
+var daily_explored_cells: Dictionary = {} # "dzień_piętro" -> { Vector2i: true }
 
+func get_explored_for_day_floor(day: int, floor_num: int) -> Dictionary:
+	var key := get_floor_key(day, floor_num)
+	if not daily_explored_cells.has(key):
+		daily_explored_cells[key] = {}
+	return daily_explored_cells[key]
+
+func upgrade_vision_radius(bonus: int = 1) -> void:
+	vision_radius += bonus
 func set_floor(floor_num: int) -> void:
 	current_floor = clampi(floor_num, 1, player_level)
 	progression_changed.emit(player_level, current_exp, get_exp_for_next_level(), current_floor)
