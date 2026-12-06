@@ -3,6 +3,9 @@
 [ext_resource type="Script" uid="uid://cirufsoqcgqk5" path="res://scripts/main_menu.gd" id="1_glbon"]
 [ext_resource type="Texture2D" uid="uid://4xfc4cahew4r" path="res://temporary_sprites_menu/start_normal.png" id="1_jix8l"]
 [ext_resource type="Script" uid="uid://b1jij6bxnfgus" path="res://menu/scripts/texture_button.gd" id="2_glbon"]
+[ext_resource type="Texture2D" uid="uid://bjg8oshmglisl" path="res://left_char.png" id="2_qe12f"]
+[ext_resource type="Texture2D" uid="uid://csaq5sb0pt7hw" path="res://menu_stripe.png" id="3_8qtwp"]
+[ext_resource type="Texture2D" uid="uid://bt88haaqg0jc3" path="res://right_char.png" id="3_dy7ct"]
 [ext_resource type="Texture2D" uid="uid://rb150jd2oy5a" path="res://temporary_sprites_menu/settings_normal.png" id="3_nlkkf"]
 [ext_resource type="Texture2D" uid="uid://cumxo8ailntx" path="res://temporary_sprites_menu/quit_normal.png" id="4_qe12f"]
 
@@ -22,6 +25,40 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="left_char" type="TextureRect" parent="." unique_id=1535513803]
+layout_mode = 0
+offset_right = 830.0
+offset_bottom = 377.0
+texture = ExtResource("2_qe12f")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="right_char" type="TextureRect" parent="." unique_id=1125235953]
+layout_mode = 0
+offset_right = 830.0
+offset_bottom = 377.0
+texture = ExtResource("3_dy7ct")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=187052593]
+custom_minimum_size = Vector2(700, 0)
+layout_mode = 1
+anchors_preset = 13
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -321.0
+offset_top = -1.0
+offset_right = 379.0
+offset_bottom = -1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_8qtwp")
+expand_mode = 1
+stretch_mode = 4
 
 [node name="buttons" type="CenterContainer" parent="." unique_id=1297358429]
 layout_mode = 1
