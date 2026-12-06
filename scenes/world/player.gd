@@ -4,6 +4,7 @@ extends GridEntity
 const SHOP_SCENE_PATH := "res://scenes/shop/shop_scene.tscn"
 
 var is_hidden: bool = false
+var ui_blocks_movement: bool = false
 
 func _ready() -> void:
 	super._ready()
@@ -16,8 +17,11 @@ func _ready() -> void:
 		_update_camera_zone(true)
 
 func _physics_process(_delta: float) -> void:
-	if is_moving:
+	if is_moving or ui_blocks_movement:
 		return
+		
+	if InventoryManager:
+		move_speed = InventoryManager.get_player_move_duration()
 		
 	var input_dir := Vector2i.ZERO
 	
@@ -34,7 +38,9 @@ func _physics_process(_delta: float) -> void:
 		try_move(input_dir)
 
 func on_step_finished() -> void:
-	TimeManager.advance_minutes(1)
+	var step_min: int = InventoryManager.get_step_time_minutes() if InventoryManager else 10
+	TimeManager.advance_minutes(step_min)
+
 	if not tile_map or not tile_map.tile_set:
 		return
 		

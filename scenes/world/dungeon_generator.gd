@@ -6,34 +6,47 @@ extends Node
 @export var player: Player
 @export var dungeon_zone: Area2D
 
-# Powiększony świat: x od -36 do 35 (72 kafelki), y od -24 do 23 (48 kafelków)
 @export var map_min: Vector2i = Vector2i(-36, -24)
 @export var map_max: Vector2i = Vector2i(35, 23)
 
-# Strefa ochronna bazy sklepu — generator jej NIE DOTYKA i jest zawsze odkryta
 @export var shop_safe_min: Vector2i = Vector2i(-6, -4)
 @export var shop_safe_max: Vector2i = Vector2i(5, 3)
 
 @export var base_loot_count: int = 38
 
-# ID źródeł z TileSet_64x64 w map.tscn
 const SRC_FLOOR := 1
 const SRC_WALL := 2
 const SRC_DOOR_R_OUT := 5
 const SRC_DOOR_L_OUT := 5
 
 var _grid: Dictionary = {}
-var _explored: Dictionary = {} # Vector2i -> true (odkryte w tym dniu/piętrze)
-var _fog_sprites: Dictionary = {} # Vector2i -> Sprite2D (kafelki mgły w świecie)
+var _explored: Dictionary = {}
+var _fog_sprites: Dictionary = {}
 var _fog_container: Node2D
 var _fog_texture: ImageTexture
 
-var _minimap_rect: TextureRect
+# HUD: Lewy górny róg (EXP, Poziom, Piętro, Przycisk Umiejętności)
 var _hud_info_label: Label
 var _floor_prev_btn: Button
 var _floor_next_btn: Button
-var _last_player_cell: Vector2i = Vector2i(9999, 9999)
+var _skills_toggle_btn: Button
 
+# HUD: Prawy górny róg (mała minimapa)
+var _minimap_rect: TextureRect
+
+# Overlay pod klawiszem TAB (duża mapa świata)
+var _full_map_overlay: Control
+var _full_map_rect: TextureRect
+
+# Overlay drzewka umiejętności (slidery)
+var _skill_tree_overlay: Control
+var _skill_points_label: Label
+var _speed_slider: HSlider
+var _speed_value_label: Label
+var _vision_slider: HSlider
+var _vision_value_label: Label
+
+var _last_player_cell: Vector2i = Vector2i(9999, 9999)
 var _last_generated_day: int = -1
 var _last_generated_floor: int = -1
 
@@ -48,21 +61,63 @@ func _ready() -> void:
 		loot_scene = load("res://scenes/world/loot_item.tscn")
 
 	_init_fog_resources()
-	_setup_minimap_hud()
+	_setup_hud_and_overlays()
+	
 	if TimeManager and TimeManager.has_signal("time_changed"):
 		TimeManager.time_changed.connect(_on_time_changed)
 	if InventoryManager:
 		InventoryManager.progression_changed.connect(_on_progression_changed)
+		InventoryManager.skills_changed.connect(_on_skills_changed)
 		
 	generate_for_current_state()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_TAB:
+			_toggle_full_map()
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_K:
+			_toggle_skill_tree()
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_ESCAPE:
+			if _full_map_overlay and _full_map_overlay.visible:
+				_toggle_full_map(false)
+				get_viewport().set_input_as_handled()
+			elif _skill_tree_overlay and _skill_tree_overlay.visible:
+				_toggle_skill_tree(false)
+				get_viewport().set_input_as_handled()
+
+func _toggle_full_map(force_state = null) -> void:
+	if not _full_map_overlay:
+		return
+	var next_vis: bool = not _full_map_overlay.visible if force_state == null else bool(force_state)
+	_full_map_overlay.visible = next_vis
+	if next_vis and _skill_tree_overlay:
+		_skill_tree_overlay.visible = false
+	_sync_player_input_lock()
+
+func _toggle_skill_tree(force_state = null) -> void:
+	if not _skill_tree_overlay:
+		return
+	var next_vis: bool = not _skill_tree_overlay.visible if force_state == null else bool(force_state)
+	_skill_tree_overlay.visible = next_vis
+	if next_vis and _full_map_overlay:
+		_full_map_overlay.visible = false
+	_sync_skill_tree_ui()
+	_sync_player_input_lock()
+
+func _sync_player_input_lock() -> void:
+	if player:
+		var map_open := _full_map_overlay != null and _full_map_overlay.visible
+		var skills_open := _skill_tree_overlay != null and _skill_tree_overlay.visible
+		player.ui_blocks_movement = map_open or skills_open
 
 func _init_fog_resources() -> void:
 	_fog_container = Node2D.new()
 	_fog_container.name = "FogOfWarLayer"
-	_fog_container.z_index = 20 # Nad podłogą, ścianami i lootem, pod HUD-em
+	_fog_container.z_index = 20
 	add_child(_fog_container)
 	
-	# Tekstura 64x64 px w kolorze głębokiej czerni
 	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0.03, 0.03, 0.05, 1.0))
 	_fog_texture = ImageTexture.create_from_image(img)
@@ -83,6 +138,13 @@ func _on_progression_changed(_lvl: int, _exp: int, _next_exp: int, flr: int) -> 
 	if flr != _last_generated_floor:
 		generate_for_current_state()
 
+func _on_skills_changed() -> void:
+	_update_hud_labels()
+	_sync_skill_tree_ui()
+	if player:
+		_reveal_around_player(player.grid_pos)
+		_redraw_maps()
+
 func generate_for_current_state() -> void:
 	if not tile_map:
 		push_error("DungeonGenerator: Brak TileMapLayer!")
@@ -98,21 +160,18 @@ func generate_for_current_state() -> void:
 	
 	_grid.clear()
 	
-	# 1. Wypełniamy ścianami obszar poza strefą sklepu
 	for x in range(map_min.x, map_max.x + 1):
 		for y in range(map_min.y, map_max.y + 1):
 			var cell := Vector2i(x, y)
 			if not _is_in_shop_safe_zone(cell):
 				_grid[cell] = SRC_WALL
 				
-	# 2. Pokoje wejściowe po prawej (od x=7) i po lewej (do x=-8)
 	var right_entry := Rect2i(7, -2, 6, 5)
 	var left_entry := Rect2i(-13, -2, 6, 5)
 	var rooms: Array[Rect2i] = [right_entry, left_entry]
 	_carve_room(right_entry)
 	_carve_room(left_entry)
 	
-	# 3. Więcej pokoi na powiększonej mapie
 	for i in range(44):
 		var w := rng.randi_range(4, 8)
 		var h := rng.randi_range(4, 7)
@@ -133,7 +192,6 @@ func generate_for_current_state() -> void:
 			rooms.append(candidate)
 			_carve_room(candidate)
 			
-	# 4. Korytarze łączące pokoje oraz obwodowe połączenia lewo-prawo
 	for i in range(1, rooms.size()):
 		_carve_corridor_around_shop(rooms[i - 1].get_center(), rooms[i].get_center(), rng)
 		
@@ -144,11 +202,9 @@ func generate_for_current_state() -> void:
 	_carve_vertical_tunnel(top_y, bot_y, -14)
 	_carve_vertical_tunnel(top_y, bot_y, 13)
 	
-	# 5. Drzwi teleportujące w lochu
 	_grid[Vector2i(7, 0)] = SRC_DOOR_R_OUT
 	_grid[Vector2i(-8, 0)] = SRC_DOOR_L_OUT
 	
-	# 6. Wpisujemy siatkę do TileMapLayer
 	for cell: Vector2i in _grid:
 		if not _is_in_shop_safe_zone(cell):
 			tile_map.set_cell(cell, _grid[cell], Vector2i.ZERO)
@@ -156,13 +212,12 @@ func generate_for_current_state() -> void:
 	_update_dungeon_camera_zone()
 	_populate_floor_loot(day, floor_num, rng)
 	
-	# 7. Budujemy warstwę mgły wojny dla tego dnia/piętra
 	_rebuild_fog_of_war(day, floor_num)
 	_update_hud_labels()
 	_last_player_cell = Vector2i(9999, 9999)
 	if player:
 		_reveal_around_player(player.grid_pos)
-	_redraw_minimap()
+	_redraw_maps()
 
 func _update_dungeon_camera_zone() -> void:
 	if not dungeon_zone or not dungeon_zone.has_node("CollisionShape2D"):
@@ -171,8 +226,8 @@ func _update_dungeon_camera_zone() -> void:
 	if not (col.shape is RectangleShape2D):
 		return
 		
-	var tiles_w := map_max.x - map_min.x + 1 # 72 kafelki = 4608 px
-	var tiles_h := map_max.y - map_min.y + 1 # 48 kafelków = 3072 px
+	var tiles_w := map_max.x - map_min.x + 1
+	var tiles_h := map_max.y - map_min.y + 1
 	col.shape.size = Vector2(tiles_w * 64, tiles_h * 64)
 	
 	var center_tile := Vector2(map_min.x + map_max.x + 1, map_min.y + map_max.y + 1) * 0.5
@@ -204,19 +259,15 @@ func _rebuild_fog_of_war(day: int, floor_num: int) -> void:
 			_fog_sprites[cell] = spr
 
 func _reveal_around_player(center: Vector2i) -> void:
-	var radius: int = InventoryManager.vision_radius if InventoryManager else 3
-	var r_sq := radius * radius
+	var radius: int = InventoryManager.vision_radius if InventoryManager else 1
 	
-	# Najpierw przyciemniamy wcześniej odkryte kafelki do półmroku (pamięć mapy)
 	for cell: Vector2i in _explored:
 		if _fog_sprites.has(cell):
 			_fog_sprites[cell].modulate.a = 0.45
 			
-	# Odkrywamy okrąg o promieniu `vision_radius` wokół gracza
+	# Kwadratowy zasięg (Czebyszewa): dla radius=1 odsłania 3x3 wokół gracza (1 kratka w każdą stronę)
 	for dx in range(-radius, radius + 1):
 		for dy in range(-radius, radius + 1):
-			if dx * dx + dy * dy > r_sq:
-				continue
 			var cell := Vector2i(center.x + dx, center.y + dy)
 			if _is_in_shop_safe_zone(cell):
 				continue
@@ -224,9 +275,8 @@ func _reveal_around_player(center: Vector2i) -> void:
 				continue
 			_explored[cell] = true
 			if _fog_sprites.has(cell):
-				_fog_sprites[cell].modulate.a = 0.0 # Pełna widoczność w zasięgu wzroku
+				_fog_sprites[cell].modulate.a = 0.0
 				
-	# Ukrywamy loot leżący w całkowicie nieodkrytej mgle
 	for child in get_children():
 		if child is LootItem:
 			child.visible = _explored.has(child.grid_pos) or _is_in_shop_safe_zone(child.grid_pos)
@@ -342,43 +392,40 @@ func _process(_delta: float) -> void:
 	if player and player.grid_pos != _last_player_cell:
 		_last_player_cell = player.grid_pos
 		_reveal_around_player(player.grid_pos)
-		_redraw_minimap()
+		_redraw_maps()
 
-func _setup_minimap_hud() -> void:
+# --- HUD (LEWY GÓRNY: EXP/PIĘTRO/UMIEJĘTNOŚCI, PRAWY GÓRNY: MAŁA MINIMAPA, TAB: DUŻA MAPA) ---
+
+func _setup_hud_and_overlays() -> void:
 	var canvas := CanvasLayer.new()
 	canvas.layer = 40
 	add_child(canvas)
 	
-	var panel := PanelContainer.new()
-	panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	panel.offset_left = -16
-	panel.offset_top = 16
-	panel.offset_right = -16
-	panel.offset_bottom = 16
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	canvas.add_child(panel)
+	# 1. LEWY GÓRNY RÓG: EXP, Poziom, Wybór piętra i przycisk Drzewka Umiejętności
+	var top_left_panel := PanelContainer.new()
+	top_left_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	top_left_panel.offset_left = 16
+	top_left_panel.offset_top = 16
+	canvas.add_child(top_left_panel)
 	
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 8)
-	margin.add_theme_constant_override("margin_right", 8)
-	margin.add_theme_constant_override("margin_top", 8)
-	margin.add_theme_constant_override("margin_bottom", 8)
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_child(margin)
+	var tl_margin := MarginContainer.new()
+	tl_margin.add_theme_constant_override("margin_left", 10)
+	tl_margin.add_theme_constant_override("margin_right", 10)
+	tl_margin.add_theme_constant_override("margin_top", 8)
+	tl_margin.add_theme_constant_override("margin_bottom", 8)
+	top_left_panel.add_child(tl_margin)
 	
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 6)
-	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	margin.add_child(vbox)
+	var tl_vbox := VBoxContainer.new()
+	tl_vbox.add_theme_constant_override("separation", 6)
+	tl_margin.add_child(tl_vbox)
 	
 	_hud_info_label = Label.new()
 	_hud_info_label.add_theme_font_size_override("font_size", 14)
-	vbox.add_child(_hud_info_label)
+	tl_vbox.add_child(_hud_info_label)
 	
-	var floor_bar := HBoxContainer.new()
-	floor_bar.add_theme_constant_override("separation", 4)
-	vbox.add_child(floor_bar)
+	var controls_bar := HBoxContainer.new()
+	controls_bar.add_theme_constant_override("separation", 6)
+	tl_vbox.add_child(controls_bar)
 	
 	_floor_prev_btn = Button.new()
 	_floor_prev_btn.text = "< Piętro"
@@ -386,7 +433,7 @@ func _setup_minimap_hud() -> void:
 	_floor_prev_btn.pressed.connect(func():
 		InventoryManager.set_floor(InventoryManager.current_floor - 1)
 	)
-	floor_bar.add_child(_floor_prev_btn)
+	controls_bar.add_child(_floor_prev_btn)
 	
 	_floor_next_btn = Button.new()
 	_floor_next_btn.text = "Piętro >"
@@ -394,14 +441,186 @@ func _setup_minimap_hud() -> void:
 	_floor_next_btn.pressed.connect(func():
 		InventoryManager.set_floor(InventoryManager.current_floor + 1)
 	)
-	floor_bar.add_child(_floor_next_btn)
+	controls_bar.add_child(_floor_next_btn)
+	
+	_skills_toggle_btn = Button.new()
+	_skills_toggle_btn.text = "Umiejętności [K]"
+	_skills_toggle_btn.focus_mode = Control.FOCUS_NONE
+	_skills_toggle_btn.pressed.connect(func(): _toggle_skill_tree())
+	controls_bar.add_child(_skills_toggle_btn)
+	
+	# 2. PRAWY GÓRNY RÓG: Mała minimapa + podpowiedź [TAB]
+	var top_right_panel := PanelContainer.new()
+	top_right_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	top_right_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	top_right_panel.offset_left = -16
+	top_right_panel.offset_top = 16
+	top_right_panel.offset_right = -16
+	top_right_panel.offset_bottom = 16
+	top_right_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.add_child(top_right_panel)
+	
+	var tr_margin := MarginContainer.new()
+	tr_margin.add_theme_constant_override("margin_left", 6)
+	tr_margin.add_theme_constant_override("margin_right", 6)
+	tr_margin.add_theme_constant_override("margin_top", 6)
+	tr_margin.add_theme_constant_override("margin_bottom", 6)
+	tr_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_right_panel.add_child(tr_margin)
+	
+	var tr_vbox := VBoxContainer.new()
+	tr_vbox.add_theme_constant_override("separation", 4)
+	tr_vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tr_margin.add_child(tr_vbox)
 	
 	_minimap_rect = TextureRect.new()
-	_minimap_rect.custom_minimum_size = Vector2(180, 120)
+	_minimap_rect.custom_minimum_size = Vector2(132, 88)
 	_minimap_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_minimap_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_minimap_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vbox.add_child(_minimap_rect)
+	tr_vbox.add_child(_minimap_rect)
+	
+	var map_hint := Label.new()
+	map_hint.text = "Mapa [TAB]"
+	map_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	map_hint.add_theme_font_size_override("font_size", 11)
+	tr_vbox.add_child(map_hint)
+	
+	# 3. DUŻA MAPA POD KLAWISZEM TAB
+	_full_map_overlay = ColorRect.new()
+	_full_map_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_full_map_overlay.color = Color(0.0, 0.0, 0.0, 0.72)
+	_full_map_overlay.visible = false
+	canvas.add_child(_full_map_overlay)
+	
+	var map_center := CenterContainer.new()
+	map_center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_full_map_overlay.add_child(map_center)
+	
+	var big_panel := PanelContainer.new()
+	map_center.add_child(big_panel)
+	
+	var big_margin := MarginContainer.new()
+	big_margin.add_theme_constant_override("margin_left", 16)
+	big_margin.add_theme_constant_override("margin_right", 16)
+	big_margin.add_theme_constant_override("margin_top", 12)
+	big_margin.add_theme_constant_override("margin_bottom", 12)
+	big_panel.add_child(big_margin)
+	
+	var big_vbox := VBoxContainer.new()
+	big_vbox.add_theme_constant_override("separation", 8)
+	big_margin.add_child(big_vbox)
+	
+	var big_title := Label.new()
+	big_title.text = "MAPA LOCHU (Naciśnij TAB, aby zamknąć)"
+	big_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	big_title.add_theme_font_size_override("font_size", 16)
+	big_vbox.add_child(big_title)
+	
+	_full_map_rect = TextureRect.new()
+	_full_map_rect.custom_minimum_size = Vector2(460, 260)
+	_full_map_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_full_map_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	big_vbox.add_child(_full_map_rect)
+	
+	# 4. DRZEWKO UMIEJĘTNOŚCI (SLIDERY)
+	_setup_skill_tree_overlay(canvas)
+
+func _setup_skill_tree_overlay(canvas: CanvasLayer) -> void:
+	_skill_tree_overlay = ColorRect.new()
+	_skill_tree_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_skill_tree_overlay.color = Color(0.0, 0.0, 0.0, 0.72)
+	_skill_tree_overlay.visible = false
+	canvas.add_child(_skill_tree_overlay)
+	
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_skill_tree_overlay.add_child(center)
+	
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(360, 220)
+	center.add_child(panel)
+	
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 18)
+	margin.add_theme_constant_override("margin_right", 18)
+	margin.add_theme_constant_override("margin_top", 14)
+	margin.add_theme_constant_override("margin_bottom", 14)
+	panel.add_child(margin)
+	
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
+	margin.add_child(vbox)
+	
+	var header := Label.new()
+	header.text = "DRZEWKO UMIEJĘTNOŚCI"
+	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	header.add_theme_font_size_override("font_size", 16)
+	vbox.add_child(header)
+	
+	_skill_points_label = Label.new()
+	_skill_points_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_skill_points_label.add_theme_font_size_override("font_size", 14)
+	vbox.add_child(_skill_points_label)
+	
+	# Slider 1: Prędkość (czas za krok)
+	_speed_value_label = Label.new()
+	_speed_value_label.add_theme_font_size_override("font_size", 13)
+	vbox.add_child(_speed_value_label)
+	
+	_speed_slider = HSlider.new()
+	_speed_slider.min_value = 0
+	_speed_slider.max_value = InventoryManager.MAX_SPEED_LEVEL
+	_speed_slider.step = 1
+	_speed_slider.tick_count = InventoryManager.MAX_SPEED_LEVEL + 1
+	_speed_slider.ticks_on_borders = true
+	_speed_slider.focus_mode = Control.FOCUS_NONE
+	_speed_slider.value_changed.connect(func(val: float):
+		if not InventoryManager.set_speed_level(int(val)):
+			_sync_skill_tree_ui()
+	)
+	vbox.add_child(_speed_slider)
+	
+	# Slider 2: Zasięg wzroku (Fog of War)
+	_vision_value_label = Label.new()
+	_vision_value_label.add_theme_font_size_override("font_size", 13)
+	vbox.add_child(_vision_value_label)
+	
+	_vision_slider = HSlider.new()
+	_vision_slider.min_value = InventoryManager.MIN_VISION_RADIUS
+	_vision_slider.max_value = InventoryManager.MAX_VISION_RADIUS
+	_vision_slider.step = 1
+	_vision_slider.tick_count = InventoryManager.MAX_VISION_RADIUS - InventoryManager.MIN_VISION_RADIUS + 1
+	_vision_slider.ticks_on_borders = true
+	_vision_slider.focus_mode = Control.FOCUS_NONE
+	_vision_slider.value_changed.connect(func(val: float):
+		if not InventoryManager.set_vision_radius(int(val)):
+			_sync_skill_tree_ui()
+	)
+	vbox.add_child(_vision_slider)
+	
+	var close_btn := Button.new()
+	close_btn.text = "Zamknij [K]"
+	close_btn.focus_mode = Control.FOCUS_NONE
+	close_btn.pressed.connect(func(): _toggle_skill_tree(false))
+	vbox.add_child(close_btn)
+
+func _sync_skill_tree_ui() -> void:
+	if not InventoryManager or not _skill_points_label:
+		return
+	_skill_points_label.text = "Dostępne punkty umiejętności: %d" % InventoryManager.skill_points
+	
+	_speed_value_label.text = "Prędkość (Poz. %d/%d) — Koszt ruchu: %d min / krok" % [
+		InventoryManager.speed_level,
+		InventoryManager.MAX_SPEED_LEVEL,
+		InventoryManager.get_step_time_minutes()
+	]
+	if _speed_slider:
+		_speed_slider.set_value_no_signal(InventoryManager.speed_level)
+		
+	_vision_value_label.text = "Zasięg wzroku — %d kratki wokół postaci" % InventoryManager.vision_radius
+	if _vision_slider:
+		_vision_slider.set_value_no_signal(InventoryManager.vision_radius)
 
 func _update_hud_labels() -> void:
 	if not _hud_info_label or not InventoryManager:
@@ -412,13 +631,15 @@ func _update_hud_labels() -> void:
 		InventoryManager.get_exp_for_next_level(),
 		InventoryManager.current_floor
 	]
+	if _skills_toggle_btn:
+		_skills_toggle_btn.text = "Umiejętności (%d) [K]" % InventoryManager.skill_points
 	if _floor_prev_btn:
 		_floor_prev_btn.disabled = InventoryManager.current_floor <= 1
 	if _floor_next_btn:
 		_floor_next_btn.disabled = InventoryManager.current_floor >= InventoryManager.player_level
 
-func _redraw_minimap() -> void:
-	if not _minimap_rect or _grid.is_empty():
+func _redraw_maps() -> void:
+	if _grid.is_empty():
 		return
 		
 	var w := map_max.x - map_min.x + 1
@@ -428,7 +649,7 @@ func _redraw_minimap() -> void:
 	for x in range(w):
 		for y in range(h):
 			var cell := Vector2i(map_min.x + x, map_min.y + y)
-			var col := Color(0.03, 0.03, 0.05, 1.0) # Nieodkryta mgła na minimapie
+			var col := Color(0.03, 0.03, 0.05, 1.0)
 			if _is_in_shop_safe_zone(cell):
 				col = Color(0.85, 0.65, 0.25, 1.0)
 			elif _explored.has(cell):
@@ -438,7 +659,7 @@ func _redraw_minimap() -> void:
 				elif src == SRC_DOOR_R_OUT or src == SRC_DOOR_L_OUT:
 					col = Color(0.25, 0.85, 0.95, 1.0)
 				else:
-					col = Color(0.16, 0.16, 0.20, 1.0) # Odkryta ściana
+					col = Color(0.16, 0.16, 0.20, 1.0)
 			img.set_pixel(x, y, col)
 			
 	if InventoryManager:
@@ -456,4 +677,8 @@ func _redraw_minimap() -> void:
 		if px >= 0 and px < w and py >= 0 and py < h:
 			img.set_pixel(px, py, Color(0.2, 1.0, 0.3, 1.0))
 			
-	_minimap_rect.texture = ImageTexture.create_from_image(img)
+	var tex := ImageTexture.create_from_image(img)
+	if _minimap_rect:
+		_minimap_rect.texture = tex
+	if _full_map_rect:
+		_full_map_rect.texture = tex
