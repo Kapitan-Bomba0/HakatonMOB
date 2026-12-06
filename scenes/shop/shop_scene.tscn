@@ -258,6 +258,11 @@ offset_bottom = 712.0
 theme_override_font_sizes/font_size = 24
 text = "Odejdź od lady"
 
+[node name="ExpLabel" type="Label" parent="." unique_id=1940191766]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 22.0
+
 [connection signal="pressed" from="InventoryDrawer/ToggleButton" to="." method="_on_toggle_button_pressed"]
 [connection signal="pressed" from="TradeButton" to="." method="_on_trade_button_pressed"]
 [connection signal="pressed" from="RefuseButton" to="." method="_on_refuse_button_pressed"]
